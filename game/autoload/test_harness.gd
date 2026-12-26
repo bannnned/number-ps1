@@ -1,0 +1,97 @@
+extends Node
+## Тест-харнесс: наш «Godot MCP».
+##  - --test-scene=<id> (после --) запускает автопрогон и пишет результат в лог
+##  - F12 = скриншот + событие в лог
+##  - F3 = дебаг-оверлей (fps, tension, позиция, статус теста)
+## Лог: user://logs/session_log.jsonl, скриншоты: user://shots/
+
+const LOG_PATH := "user://logs/session_log.jsonl"
+const SHOT_DIR := "user://shots"
+
+var test_mode := false
+var test_script := ""
+
+var _log_file: FileAccess
+var _overlay_layer: CanvasLayer
+var _overlay_label: Label
+var _overlay_visible := true
+
+func _ready() -> void:
+	var args := OS.get_cmdline_user_args()
+	for a in args:
+		if a.begins_with("--test-scene="):
+			test_mode = true
+			test_script = a.get_slice("=", 1)
+	DirAccess.make_dir_recursive_absolute("user://logs")
+	DirAccess.make_dir_recursive_absolute(SHOT_DIR)
+	_log_file = FileAccess.open(LOG_PATH, FileAccess.WRITE)
+	log_event("session_start", {"args": args, "test_mode": test_mode, "test_script": test_script})
+	_make_overlay()
+	if test_mode:
+		_run_smoke_test.call_deferred()
+
+func log_event(type: String, data: Dictionary = {}) -> void:
+	if _log_file == null:
+		return
+	var entry := {"t": Time.get_ticks_msec(), "type": type, "data": data}
+	_log_file.store_line(JSON.stringify(entry))
+	_log_file.flush()
+
+func take_screenshot(shot_name: String) -> void:
+	var img := get_viewport().get_texture().get_image()
+	if img == null:
+		log_event("screenshot_failed", {"name": shot_name})
+		return
+	var path := "%s/%s_%d.png" % [SHOT_DIR, shot_name, Time.get_ticks_msec()]
+	img.save_png(ProjectSettings.globalize_path(path))
+	log_event("screenshot", {"path": path})
+
+func _run_smoke_test() -> void:
+	log_event("test_begin", {"script": test_script})
+	var vp_size := get_viewport().get_visible_rect().size
+	log_event("viewport", {"size": [vp_size.x, vp_size.y]})
+	await get_tree().create_timer(1.5).timeout
+	var player: Node3D = get_tree().get_first_node_in_group("player")
+	var ok := true
+	if player == null:
+		ok = false
+		log_event("check_failed", {"what": "player_missing"})
+	else:
+		var cam: Camera3D = player.get_node_or_null("Camera3D")
+		var cam_ok: bool = cam != null and cam.current
+		if not cam_ok:
+			ok = false
+		log_event("check_player", {"found": true, "camera_current": cam_ok, "pos": [player.position.x, player.position.y, player.position.z]})
+	Game.set_tension(35.0)
+	await get_tree().create_timer(1.0).timeout
+	take_screenshot(test_script if test_script != "" else "test")
+	log_event("test_end", {"status": "ok" if ok else "fail"})
+	await get_tree().create_timer(0.3).timeout
+	get_tree().quit(0 if ok else 1)
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		match event.physical_keycode:
+			KEY_F12:
+				take_screenshot("manual")
+			KEY_F3:
+				_overlay_visible = not _overlay_visible
+				_overlay_layer.visible = _overlay_visible
+
+func _make_overlay() -> void:
+	_overlay_layer = CanvasLayer.new()
+	_overlay_layer.layer = 100
+	add_child(_overlay_layer)
+	_overlay_label = Label.new()
+	_overlay_label.position = Vector2(4, 2)
+	_overlay_label.add_theme_font_size_override("font_size", 8)
+	_overlay_layer.add_child(_overlay_label)
+
+func _process(_delta: float) -> void:
+	if not _overlay_visible or _overlay_label == null:
+		return
+	var player: Node3D = get_tree().get_first_node_in_group("player")
+	var pos := "n/a"
+	if player:
+		pos = "(%.1f, %.1f, %.1f)" % [player.position.x, player.position.y, player.position.z]
+	_overlay_label.text = "FPS %d | tension %.0f | pos %s | test %s" % [Engine.get_frames_per_second(), Game.tension, pos, test_script]
