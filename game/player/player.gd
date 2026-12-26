@@ -9,6 +9,7 @@ const MAX_PITCH := 1.4
 @onready var camera: Camera3D = $Camera3D
 
 var _pitch := 0.0
+var _near_interactable: Node = null
 
 func _ready() -> void:
 	add_to_group("player")
@@ -27,6 +28,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED \
 			and not TestHarness.test_mode:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	elif event.is_action_pressed("interact") and _near_interactable != null \
+			and not Dialog.active and not Phone.is_open:
+		_near_interactable.interact(self)
 
 func _physics_process(delta: float) -> void:
 	var input_vec := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
@@ -41,3 +45,31 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y -= 9.8 * delta
 	move_and_slide()
+	_update_interactable()
+
+func _update_interactable() -> void:
+	if Dialog.active or Phone.is_open:
+		if _near_interactable != null:
+			_near_interactable = null
+			Dialog.set_prompt("")
+		return
+	var best: Node = null
+	var best_d := 2.4
+	var fwd := -basis.z
+	fwd.y = 0.0
+	for n in get_tree().get_nodes_in_group("interactable"):
+		var to: Vector3 = n.global_position - global_position
+		to.y = 0.0
+		var d := to.length()
+		if d > best_d:
+			continue
+		if d > 0.5 and fwd.dot(to.normalized()) < 0.35:
+			continue
+		best = n
+		best_d = d
+	if best != _near_interactable:
+		_near_interactable = best
+		if best != null:
+			Dialog.set_prompt("E — " + str(best.prompt_text))
+		else:
+			Dialog.set_prompt("")

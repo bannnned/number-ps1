@@ -21,6 +21,8 @@ func _ready() -> void:
 
 func _register_defaults() -> void:
 	# Атмосферные (файлы) и функциональные (мир) фото. Локации M1: m1_street.
+	register("p02", {"source": "file", "path": "res://assets/photos/ai/p02.png",
+		"note": "Надпись на стене туалета. Кто-то должен написать."})
 	register("p01", {"source": "file", "path": "res://assets/photos/ai/p01.png",
 		"note": "Что это?.. Пол. Чего-то мокрое. Непонятно."})
 	register("p09", {"source": "file", "path": "res://assets/photos/ai/p09.png",

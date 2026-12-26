@@ -3,6 +3,7 @@ extends Node
 
 signal push_received(photo_id: String)
 signal chat_updated(thread_id: String)
+signal choice_sent(thread_id: String, index: int)
 signal phone_opened
 signal phone_closed
 

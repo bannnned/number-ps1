@@ -10,6 +10,7 @@ const SHOT_DIR := "user://shots"
 
 var test_mode := false
 var test_script := ""
+var auto_choice := -1
 
 var _log_file: FileAccess
 var _overlay_layer: CanvasLayer
@@ -46,13 +47,24 @@ func take_screenshot(shot_name: String) -> void:
 	img.save_png(ProjectSettings.globalize_path(path))
 	log_event("screenshot", {"path": path})
 
+const SCENE_MAP := {
+	"m0": "res://scenes/m0_greybox.tscn",
+	"m1": "res://scenes/m1_street.tscn",
+	"m2": "res://scenes/l1_party.tscn",
+}
+
 func _run_smoke_test() -> void:
 	log_event("test_begin", {"script": test_script})
+	if SCENE_MAP.has(test_script):
+		get_tree().change_scene_to_file.call_deferred(SCENE_MAP[test_script])
 	var vp_size := get_viewport().get_visible_rect().size
 	log_event("viewport", {"size": [vp_size.x, vp_size.y]})
 	await get_tree().create_timer(1.5).timeout
 	if test_script == "m1":
 		await _run_m1_test()
+		return
+	if test_script == "m2":
+		await _run_m2_test()
 		return
 	var player: Node3D = get_tree().get_first_node_in_group("player")
 	var ok := true
@@ -112,6 +124,44 @@ func _run_m1_test() -> void:
 		ok = false
 		log_event("check_failed", {"what": "tension_low"})
 	take_screenshot("m1")
+	log_event("test_end", {"status": "ok" if ok else "fail"})
+	await get_tree().create_timer(0.3).timeout
+	get_tree().quit(0 if ok else 1)
+
+## M2: сцена 1 «тусовка» — диалоги, письмо, приход месива, разрешение выйти.
+func _run_m2_test() -> void:
+	var ok := true
+	var scene: Node = get_tree().current_scene
+	if scene == null or not scene.has_method("_talk_friend"):
+		ok = false
+		log_event("check_failed", {"what": "scene_wrong", "scene": scene})
+	if ok:
+		auto_choice = 0
+		await scene._talk_friend()
+		await scene._talk_girl()
+		var choices: Array = Phone.threads.get("unknown", {}).get("choices", [])
+		log_event("m2_task_given", {"choices": choices})
+		if choices.is_empty():
+			ok = false
+			log_event("check_failed", {"what": "no_task"})
+	if ok:
+		Phone.add_message("unknown", "me", "сам ты долбоёб")
+		Phone.choice_sent.emit("unknown", 0)
+		var t0 := Time.get_ticks_msec()
+		while not Phone.gallery.has("p01") and Time.get_ticks_msec() - t0 < 15000:
+			await get_tree().process_frame
+		if not Phone.gallery.has("p01"):
+			ok = false
+			log_event("check_failed", {"what": "p01_not_pushed"})
+	if ok:
+		var t0 := Time.get_ticks_msec()
+		while not scene.can_leave and Time.get_ticks_msec() - t0 < 15000:
+			await get_tree().process_frame
+		if not scene.can_leave:
+			ok = false
+			log_event("check_failed", {"what": "cannot_leave"})
+	auto_choice = -1
+	take_screenshot("m2")
 	log_event("test_end", {"status": "ok" if ok else "fail"})
 	await get_tree().create_timer(0.3).timeout
 	get_tree().quit(0 if ok else 1)

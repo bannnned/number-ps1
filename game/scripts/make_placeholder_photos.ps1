@@ -115,6 +115,26 @@ $g.Dispose()
 Add-NoiseFlash $bmp 5 26 300 270 300 0.42 0.5
 Save $bmp "p10.png"
 
+# --- p02: надпись на стене туалета ---------------------------------------
+$bmp = New-Object System.Drawing.Bitmap($W, $H)
+$g = [System.Drawing.Graphics]::FromImage($bmp)
+$g.Clear([System.Drawing.Color]::FromArgb(255, 122, 118, 106))
+$r5 = New-Object System.Random(33)
+for ($k = 0; $k -lt 50; $k++) {
+  $x = $r5.Next($W); $y = $r5.Next($H); $s = $r5.Next(6, 50)
+  $shade = 105 + $r5.Next(40)
+  $br = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(150, $shade, $shade, ($shade - 8)))
+  $g.FillEllipse($br, $x, $y, $s, $s * 0.7)
+  $br.Dispose()
+}
+$font = New-Object System.Drawing.Font("Arial", 40, [System.Drawing.FontStyle]::Bold)
+$brush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 28, 28, 30))
+$g.DrawString("НАПИШИ, ЕСЛИ ТЫ", $font, $brush, 90, 160)
+$g.DrawString("ДОЛБОЁБ@____", $font, $brush, 90, 225)
+$g.Dispose()
+Add-NoiseFlash $bmp 9 22 320 240 520 0.5 0.45
+Save $bmp "p02.png"
+
 Write-Host "DONE"
 
 

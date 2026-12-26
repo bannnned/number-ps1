@@ -174,8 +174,11 @@ func _refresh_chat() -> void:
 		b.add_theme_font_size_override("font_size", 8)
 		var idx := i
 		b.pressed.connect(func():
+			for c in _choices_hbox.get_children():
+				c.queue_free()
 			Phone.add_message(_current_thread, "me", choice)
 			Phone.set_choices(_current_thread, [])
+			Phone.choice_sent.emit(_current_thread, idx)
 			TestHarness.log_event("chat_choice", {"thread": _current_thread, "index": idx}))
 		_choices_hbox.add_child(b)
 		i += 1

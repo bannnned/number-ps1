@@ -4,7 +4,7 @@ config_version=5
 [application]
 
 config/name="НОМЕР"
-run/main_scene="res://scenes/m1_street.tscn"
+run/main_scene="res://scenes/l1_party.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")
 
 [autoload]
@@ -17,6 +17,7 @@ AudioDirector="*res://autoload/audio_director.gd"
 Phone="*res://autoload/phone.gd"
 PhotoRegistry="*res://autoload/photo_registry.gd"
 PhotoRenderer="*res://autoload/photo_renderer.gd"
+Dialog="*res://autoload/dialog.gd"
 
 [display]
 
