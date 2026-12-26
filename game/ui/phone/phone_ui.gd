@@ -209,6 +209,7 @@ func _show_photo(id: String) -> void:
 
 func _on_phone_opened() -> void:
 	visible = true
+	_notify.visible = false
 	_show_tab("chat")
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
@@ -220,7 +221,8 @@ func _on_phone_closed() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _on_push(_photo_id: String) -> void:
-	_notify.visible = true
+	if not Phone.is_open:
+		_notify.visible = true
 
 func _process(delta: float) -> void:
 	if _notify.visible:

@@ -27,13 +27,13 @@ func _register_defaults() -> void:
 		"note": "Лес ночью. Вспышка. Ничего не видно."})
 	register("p10", {"source": "file", "path": "res://assets/photos/ai/p10.png",
 		"note": "Тот же лес. Ближе. На земле что-то лежит."})
-	register("p04", {"source": "world", "scene": "m1_street",
+	register("p04", {"source": "world", "functional": true, "scene": "m1_street",
 		"pos": Vector3(-13.0, 1.6, 0.5), "look_at": Vector3(-6.0, 1.2, 0.0),
 		"note": "Дорожка между домами. Это где-то здесь."})
-	register("p05", {"source": "world", "scene": "m1_street",
+	register("p05", {"source": "world", "functional": true, "scene": "m1_street",
 		"pos": Vector3(3.2, 1.6, 12.5), "look_at": Vector3(4.2, 1.8, 15.2),
 		"note": "Остановка. Наша."})
-	register("p11", {"source": "world", "scene": "m1_street",
+	register("p11", {"source": "world", "functional": true, "scene": "m1_street",
 		"pos": Vector3(2.0, 1.7, -20.0), "look_at": Vector3(0.0, 1.2, 3.0),
 		"note": "Широкая улица. Присмотрись."})
 
@@ -52,10 +52,13 @@ func get_photo_texture(id: String) -> Texture2D:
 	if _textures.has(id):
 		return _textures[id]
 	var data: Dictionary = photos.get(id, {})
-	var img: Image = null
+	# Файловые фото грузим через load() — в экспорте res:// запакован в PCK.
 	if data.get("source", "") == "file":
-		img = Image.load_from_file(ProjectSettings.globalize_path(data["path"]))
-	elif data.get("source", "") == "world":
+		var res_tex: Texture2D = load(data["path"])
+		_textures[id] = res_tex
+		return res_tex
+	var img: Image = null
+	if data.get("source", "") == "world":
 		var path := CACHE_DIR + "/" + id + ".png"
 		if FileAccess.file_exists(path):
 			img = Image.load_from_file(ProjectSettings.globalize_path(path))
@@ -86,7 +89,7 @@ func evaluate(cam: Transform3D, id: String = "") -> Dictionary:
 	if pid == "" or not photos.has(pid):
 		return {"matched": false}
 	var data: Dictionary = photos[pid]
-	if not data.get("functional", true) or not data.has("pos"):
+	if data.get("functional", data.has("pos")) != true or not data.has("pos"):
 		return {"matched": false}
 	var dist: float = cam.origin.distance_to(data["pos"])
 	var dir: Vector3 = (data["look_at"] - data["pos"]).normalized()

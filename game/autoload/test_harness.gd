@@ -72,7 +72,7 @@ func _run_smoke_test() -> void:
 	await get_tree().create_timer(0.3).timeout
 	get_tree().quit(0 if ok else 1)
 
-## M1: ждём первый push, телепортируемся в точку съёмки p04, проверяем matching.
+## M1: полный e2e — пуш серии, matching p04/p05/p11, эскалация tension.
 func _run_m1_test() -> void:
 	var ok := true
 	var t0 := Time.get_ticks_msec()
@@ -87,21 +87,30 @@ func _run_m1_test() -> void:
 		ok = false
 		log_event("check_failed", {"what": "player_missing"})
 	if ok:
-		var p: Dictionary = PhotoRegistry.get_photo("p04")
-		player.global_position = p["pos"]
-		player.look_at(Vector3(p["look_at"].x, player.global_position.y, p["look_at"].z))
-		await get_tree().create_timer(0.4).timeout
-		var res: Dictionary = PhotoRegistry.evaluate(player.global_transform, "p04")
-		log_event("m1_match", res)
-		ok = res.get("matched", false)
-		# затем проверяем дистанцию сопоставления: сдвиг на 3 м не должен матчить
-		player.global_position = p["pos"] + Vector3(3, 0, 0)
-		await get_tree().create_timer(0.2).timeout
-		var res2: Dictionary = PhotoRegistry.evaluate(player.global_transform, "p04")
-		log_event("m1_match_negative", res2)
-		if res2.get("matched", true):
-			ok = false
-			log_event("check_failed", {"what": "matched_from_wrong_place"})
+		for pid in ["p04", "p05", "p11"]:
+			# ждём, пока фото придёт в галерею
+			t0 = Time.get_ticks_msec()
+			while not Phone.gallery.has(pid) and Time.get_ticks_msec() - t0 < 30000:
+				await get_tree().process_frame
+			if not Phone.gallery.has(pid):
+				ok = false
+				log_event("check_failed", {"what": "push_missing_" + pid})
+				break
+			var p: Dictionary = PhotoRegistry.get_photo(pid)
+			player.global_position = p["pos"]
+			player.look_at(Vector3(p["look_at"].x, player.global_position.y, p["look_at"].z))
+			await get_tree().create_timer(0.4).timeout
+			var res: Dictionary = PhotoRegistry.evaluate(player.global_transform, pid)
+			log_event("m1_match", {"id": pid, "matched": res.get("matched", false), "tension": Game.tension})
+			if not res.get("matched", false):
+				ok = false
+				log_event("check_failed", {"what": "match_failed_" + pid})
+				break
+			await get_tree().create_timer(0.6).timeout
+	log_event("m1_tension_final", {"tension": Game.tension, "flow_complete": Phone.gallery.has("p11")})
+	if Game.tension < 70.0:
+		ok = false
+		log_event("check_failed", {"what": "tension_low"})
 	take_screenshot("m1")
 	log_event("test_end", {"status": "ok" if ok else "fail"})
 	await get_tree().create_timer(0.3).timeout

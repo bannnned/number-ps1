@@ -30,7 +30,7 @@ func _ready() -> void:
 	_ghost.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_ghost.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_ghost.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_ghost.modulate = Color(1, 1, 1, 0.35)
+	_ghost.modulate = Color(1, 1, 1, 0.5)
 	_ghost.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_ghost)
 
