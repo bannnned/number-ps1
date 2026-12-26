@@ -10,4 +10,6 @@ if ($LASTEXITCODE -ne 0) { Write-Host "IMPORT FAILED"; exit $LASTEXITCODE }
 
 Write-Host "== RUN TEST: $TestScene =="
 & $godot --path $proj -- --test-scene=$TestScene
-exit $LASTEXITCODE
+$code = $LASTEXITCODE
+Write-Host "== EXIT CODE: $code =="
+exit $code

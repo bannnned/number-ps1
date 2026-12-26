@@ -7,6 +7,8 @@ uniform vec4 albedo_color : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 // (160, 120) = шаг снэппинга 1 пиксель при внутреннем разрешении 320x240.
 uniform vec2 snap_resolution = vec2(160.0, 120.0);
 uniform float uv_scale = 1.0;
+// Эмиссия для окон/знаков (PS1-игры почти не имели динамических источников света).
+uniform float emission = 0.0;
 
 void vertex() {
 	// Ручной transform (skip_vertex_transform): вершину в view-space.
@@ -26,4 +28,5 @@ void vertex() {
 void fragment() {
 	vec4 tex_color = texture(tex, UV);
 	ALBEDO = albedo_color.rgb * tex_color.rgb;
+	EMISSION = albedo_color.rgb * tex_color.rgb * emission;
 }
