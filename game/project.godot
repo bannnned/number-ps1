@@ -4,7 +4,7 @@ config_version=5
 [application]
 
 config/name="НОМЕР"
-run/main_scene="res://scenes/m0_greybox.tscn"
+run/main_scene="res://scenes/m1_street.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")
 
 [autoload]

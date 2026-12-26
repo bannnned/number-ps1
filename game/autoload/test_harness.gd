@@ -51,6 +51,9 @@ func _run_smoke_test() -> void:
 	var vp_size := get_viewport().get_visible_rect().size
 	log_event("viewport", {"size": [vp_size.x, vp_size.y]})
 	await get_tree().create_timer(1.5).timeout
+	if test_script == "m1":
+		await _run_m1_test()
+		return
 	var player: Node3D = get_tree().get_first_node_in_group("player")
 	var ok := true
 	if player == null:
@@ -65,6 +68,41 @@ func _run_smoke_test() -> void:
 	Game.set_tension(35.0)
 	await get_tree().create_timer(1.0).timeout
 	take_screenshot(test_script if test_script != "" else "test")
+	log_event("test_end", {"status": "ok" if ok else "fail"})
+	await get_tree().create_timer(0.3).timeout
+	get_tree().quit(0 if ok else 1)
+
+## M1: ждём первый push, телепортируемся в точку съёмки p04, проверяем matching.
+func _run_m1_test() -> void:
+	var ok := true
+	var t0 := Time.get_ticks_msec()
+	while Phone.gallery.size() == 0 and Time.get_ticks_msec() - t0 < 15000:
+		await get_tree().process_frame
+	log_event("m1_push_seen", {"gallery": Phone.gallery, "ms": Time.get_ticks_msec() - t0})
+	if Phone.gallery.size() == 0:
+		ok = false
+		log_event("check_failed", {"what": "no_push"})
+	var player: Node3D = get_tree().get_first_node_in_group("player")
+	if player == null:
+		ok = false
+		log_event("check_failed", {"what": "player_missing"})
+	if ok:
+		var p: Dictionary = PhotoRegistry.get_photo("p04")
+		player.global_position = p["pos"]
+		player.look_at(Vector3(p["look_at"].x, player.global_position.y, p["look_at"].z))
+		await get_tree().create_timer(0.4).timeout
+		var res: Dictionary = PhotoRegistry.evaluate(player.global_transform, "p04")
+		log_event("m1_match", res)
+		ok = res.get("matched", false)
+		# затем проверяем дистанцию сопоставления: сдвиг на 3 м не должен матчить
+		player.global_position = p["pos"] + Vector3(3, 0, 0)
+		await get_tree().create_timer(0.2).timeout
+		var res2: Dictionary = PhotoRegistry.evaluate(player.global_transform, "p04")
+		log_event("m1_match_negative", res2)
+		if res2.get("matched", true):
+			ok = false
+			log_event("check_failed", {"what": "matched_from_wrong_place"})
+	take_screenshot("m1")
 	log_event("test_end", {"status": "ok" if ok else "fail"})
 	await get_tree().create_timer(0.3).timeout
 	get_tree().quit(0 if ok else 1)
