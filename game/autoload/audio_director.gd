@@ -1,10 +1,22 @@
 extends Node
 ## Директор звука: городской гул из слоёв + диегетическая музыка/толпа тусовки.
-## Слои синтезируются в коде, петли бесшовные. Микс = сцена (scene_layers)
+## Слои — реальные записи (assets/sfx, лицензии в scripts/credits_licenses.md),
+## петли зациклены. Если файл слоя не загрузился — автоматический откат на
+## старый синтез (_synth_*), чтобы звук не пропадал. Микс = сцена (scene_layers)
 ## + tension (тревога). На вебе старт отложен до первого ввода.
 
 const RATE := 22050
-const LOOP_SEC := 4.286  # 8 тактов кика при 112 BPM — бесшовная музыка
+const LOOP_SEC := 4.286  # 8 тактов кика при 112 BPM — бесшовная музыка (fallback)
+
+## Реальные записи по слоям. «sub» без файла — остаётся синтез (глубокий дрон).
+const LOOP_FILES := {
+	"vent": "res://assets/sfx/vent_room_tone.wav",
+	"fridge": "res://assets/sfx/fridge_hum_loop.wav",
+	"street": "res://assets/sfx/street_highway_loop.ogg",
+	"pc": "res://assets/sfx/pc_machine_loop.ogg",
+	"music": "res://assets/sfx/music_chilllofir_loop.ogg",
+	"crowd": "res://assets/sfx/crowd_cafe_murmur.wav",
+}
 
 var layers := {"vent": 0.0, "fridge": 0.0, "street": 0.0, "pc": 0.0, "music": 0.0, "crowd": 0.0, "sub": 0.0}
 ## Базовые уровни сцены (set_layer) — живут поверх tension-микса.
@@ -48,12 +60,12 @@ func _start() -> void:
 
 func _build_players() -> void:
 	var streams := {
-		"vent": _to_stream(_seamless(_synth_vent())),
-		"fridge": _to_stream(_seamless(_synth_fridge())),
-		"street": _to_stream(_seamless(_synth_street())),
-		"pc": _to_stream(_seamless(_synth_pc())),
-		"music": _to_stream(_synth_music()),
-		"crowd": _to_stream(_seamless(_synth_crowd())),
+		"vent": _layer_stream("vent", _to_stream(_seamless(_synth_vent()))),
+		"fridge": _layer_stream("fridge", _to_stream(_seamless(_synth_fridge()))),
+		"street": _layer_stream("street", _to_stream(_seamless(_synth_street()))),
+		"pc": _layer_stream("pc", _to_stream(_seamless(_synth_pc()))),
+		"music": _layer_stream("music", _to_stream(_synth_music())),
+		"crowd": _layer_stream("crowd", _to_stream(_seamless(_synth_crowd()))),
 		"sub": _to_stream(_seamless(_synth_sub())),
 	}
 	for layer_name in streams:
@@ -62,6 +74,30 @@ func _build_players() -> void:
 		p.volume_db = -80.0
 		add_child(p)
 		_players[layer_name] = p
+
+## Файл слоя, зацикленный; если файла нет/не грузится — синтез-fallback.
+func _layer_stream(layer_name: String, fallback: AudioStream) -> AudioStream:
+	var path: String = LOOP_FILES.get(layer_name, "")
+	if path != "" and ResourceLoader.exists(path):
+		var s: AudioStream = load(path)
+		if s != null:
+			_make_loop(s)
+			return s
+	push_warning("AudioDirector: нет файла для слоя «%s» — включаю синтез" % layer_name)
+	return fallback
+
+## Включаем цикл у любого типа потока (ogg/mp3: loop, wav: loop_mode).
+func _make_loop(s: AudioStream) -> void:
+	if s is AudioStreamOggVorbis or s is AudioStreamMP3:
+		s.loop = true
+	elif s is AudioStreamWAV:
+		s.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		s.loop_begin = 0
+		# Число кадров из длины данных (16-bit PCM), clamp от длины в секундах.
+		var frames := int(round(s.get_length() * s.mix_rate))
+		if s.format == AudioStreamWAV.FORMAT_16_BITS:
+			frames = mini(frames, s.data.size() >> (2 if s.stereo else 1))
+		s.loop_end = maxi(frames, 1)
 
 func set_layer(layer_name: String, value: float) -> void:
 	if scene_layers.has(layer_name):
@@ -119,7 +155,7 @@ func _process(delta: float) -> void:
 		_log_accum = 0.0
 		TestHarness.log_event("audio_mix", {"tension": Game.tension, "layers": layers})
 
-# --- Синтез ------------------------------------------------------------
+# --- Синтез (fallback, если файл слоя не загрузился) ---------------------
 
 func _to_stream(samples: PackedFloat32Array) -> AudioStreamWAV:
 	var n := samples.size()

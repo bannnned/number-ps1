@@ -9,6 +9,8 @@ const MAX_PITCH := 1.4
 const STEP_RATE := 22050
 var _step_player: AudioStreamPlayer
 var _step_accum := 0.0
+var _step_stream_a: AudioStream = null
+var _step_stream_b: AudioStream = null
 
 @onready var camera: Camera3D = $Camera3D
 
@@ -37,7 +39,22 @@ func _ready() -> void:
 	_build_steps()
 
 func _build_steps() -> void:
-	# Шаги: шорох (шум с затуханием) + щелчок пятки — синтез в коде.
+	# Шаги: реальные записи (CC0) с рандомом, синтез — fallback.
+	var variants: Array[String] = [
+		"res://assets/sfx/bonus_footstep_concrete_01.ogg",
+		"res://assets/sfx/bonus_footstep_concrete_02.ogg",
+	]
+	_step_stream_a = load(variants[0])
+	_step_stream_b = load(variants[1])
+	if _step_stream_a == null or _step_stream_b == null:
+		_build_steps_synthetic()
+		return
+	_step_player = AudioStreamPlayer.new()
+	_step_player.volume_db = -9.0
+	add_child(_step_player)
+
+func _build_steps_synthetic() -> void:
+	# Fallback: синтез шороха + щелчка пятки.
 	var rate := 22050
 	var n := int(rate * 0.16)
 	var samples := PackedFloat32Array()
@@ -117,7 +134,9 @@ func _update_steps(delta: float) -> void:
 	var thresh := 2.4 if Input.is_action_pressed("sprint") else 1.9
 	if _step_accum >= thresh:
 		_step_accum = 0.0
-		_step_player.pitch_scale = randf_range(0.9, 1.1)
+		if _step_stream_a != null:
+			_step_player.stream = _step_stream_b if randf() < 0.5 else _step_stream_a
+			_step_player.pitch_scale = randf_range(0.92, 1.08)
 		_step_player.play()
 
 func _update_interactable() -> void:
