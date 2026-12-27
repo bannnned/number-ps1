@@ -27,6 +27,6 @@ void vertex() {
 
 void fragment() {
 	vec4 tex_color = texture(tex, UV);
-	ALBEDO = albedo_color.rgb * tex_color.rgb;
-	EMISSION = albedo_color.rgb * tex_color.rgb * emission;
+	ALBEDO = albedo_color.rgb * tex_color.rgb * COLOR.rgb;
+	EMISSION = albedo_color.rgb * tex_color.rgb * emission * COLOR.a;
 }

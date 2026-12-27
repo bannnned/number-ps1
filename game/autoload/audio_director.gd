@@ -12,7 +12,7 @@ const LOOP_SEC := 4.286  # 8 тактов кика при 112 BPM — бесшо
 const LOOP_FILES := {
 	"vent": "res://assets/sfx/vent_room_tone.wav",
 	"fridge": "res://assets/sfx/fridge_hum_loop.wav",
-	"street": "res://assets/sfx/street_highway_loop.ogg",
+	"street": "res://assets/sfx/street_night_loop.ogg",
 	"pc": "res://assets/sfx/pc_machine_loop.ogg",
 	"music": "res://assets/sfx/music_chilllofir_loop.ogg",
 	"crowd": "res://assets/sfx/crowd_cafe_murmur.wav",
@@ -136,14 +136,19 @@ func _process(delta: float) -> void:
 		_duck_until_ms = 0
 		_duck_factor = 1.0
 	# Целевые уровни: сцена задаёт базу, tension добавляет тревогу.
+	# Калибровка (раунд 2): файлы слоёв выровнены по RMS (фон ~0.08–0.10,
+	# музыка/толпа громче), поэтому таргеты честные и тихий город не теряется:
+	# vent/street держатся у 0.18, суб-дрон — только при высокой тревоге.
 	var targets := {
-		"vent": maxf(0.24 + 0.1 * t_eff, scene_layers["vent"]),
-		"street": maxf(maxf(0.4 - 0.25 * t_eff, 0.12), scene_layers["street"]),
+		"vent": maxf(0.18 + 0.05 * t_eff, scene_layers["vent"]),
+		"street": maxf(0.18 - 0.06 * t_eff, scene_layers["street"]),
 		"fridge": scene_layers["fridge"],
 		"pc": scene_layers["pc"],
 		"music": scene_layers["music"],
 		"crowd": scene_layers["crowd"],
-		"sub": t_eff * t_eff * 0.55,
+		# Суб-дрон только при tension > 40 (t_eff > 0.5), максимум 0.35:
+		# ровный гул без пульсаций — тревога нарастает плавно.
+		"sub": clampf((t_eff - 0.5) * 2.0, 0.0, 1.0) * 0.35,
 	}
 	for layer_name in targets:
 		var target: float = targets[layer_name] * _duck_factor
@@ -243,15 +248,15 @@ func _synth_pc() -> PackedFloat32Array:
 		out[i] = sin(TAU * 120.0 * t) * 0.25 + raw[i] * 0.05
 	return out
 
-## Суб-бас тревоги: детюн-пара 40 + 40.7 Гц с медленным LFO — биения 0.7 Гц.
+## Суб-бас тревоги: ровный дрон из детюн-пары 40 + 40.7 Гц — лёгкое
+## биение 0.7 Гц без LFO-модуляции громкости (пульсация раздражала).
 func _synth_sub() -> PackedFloat32Array:
 	var n := int(RATE * LOOP_SEC)
 	var out := PackedFloat32Array()
 	out.resize(n)
 	for i in n:
 		var t := float(i) / RATE
-		var lfo := 0.7 + 0.3 * sin(TAU * 0.1 * t)
-		out[i] = (sin(TAU * 40.0 * t) * 0.5 + sin(TAU * 40.7 * t) * 0.45) * lfo
+		out[i] = (sin(TAU * 40.0 * t) * 0.5 + sin(TAU * 40.7 * t) * 0.45) * 0.85
 	return out
 
 ## Диегетическая музыка тусовки «из соседней комнаты»: кик 112 BPM + хэты.

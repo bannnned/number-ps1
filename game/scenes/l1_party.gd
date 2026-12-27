@@ -37,6 +37,10 @@ func _ready() -> void:
 	Dialog.set_objective("Поговори с девушкой")
 	TestHarness.log_event("scene_entered", {"scene": "l1_party"})
 	_toilet_light = $ToiletLight
+	# Абажуры ламп не бросают тень (иначе «от лампы темнота»).
+	for lamp in [$PropLamp1, $PropLamp2, $PropLamp3]:
+		for m in lamp.find_children("*", "MeshInstance3D", true, false):
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_friend_enters.call_deferred()
 
 func _process(_delta: float) -> void:

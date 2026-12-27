@@ -8,13 +8,13 @@
 
 | Файл | Слой | Что это | Источник | Автор | Лицензия |
 |---|---|---|---|---|---|
-| `vent_room_tone.wav` | vent | Room tone: низкий гул, слабый гул кондиционера, отдалённая улица. 13.5 с seamless-петля. Перекодирован: 44.1→22.05 kHz mono, кроссфейд-петля 0.5 с. | https://mildlyuseless.com/res/ambience-room-tone-loop (прямая ссылка: https://mildlyuseless.com/res/sfx/ambience/ambience-room-tone-loop.wav) | Mildly Useless | CC0 1.0 |
-| `fridge_hum_loop.wav` | fridge | Гул холодильника. 8.7 с, из MP3 декодирован, mono, кроссфейд-петля 0.5 с. | https://opengameart.org/content/fridge-loop-1 (файл: https://opengameart.org/sites/default/files/amb_fridge_loop_1_0.mp3) | Kresiek The Furry | CC0 1.0 |
-| `street_highway_loop.ogg` | street | Петля шоссе/улицы с редкими проездами машин. 16.7 с. | https://opengameart.org/content/100-cc0-sfx-2 (файл sfx100v2_loop_highway.ogg: https://opengameart.org/sites/default/files/sfx_100_v2.zip) | rubberduck | CC0 1.0 |
-| `pc_machine_loop.ogg` | pc | Ровный машинный гул (вентилятор/электроника). 7.6 с. | https://opengameart.org/content/100-cc0-sfx-2 (файл sfx100v2_loop_machine_01.ogg: https://opengameart.org/sites/default/files/sfx_100_v2.zip) | rubberduck | CC0 1.0 |
+| `vent_room_tone.wav` | vent | Ровный room tone: тонкий воздух + низкий руммбл. Исходник перекодирован (44.1→22.05 kHz mono, кроссфейд-петля 0.5 с) и в раунде 2 обработан: FFT-нож тонов 58/116/174 Гц (кондиционер), hi-pass тапер <55 Гц, AGC-выравнивание 7-с свелла трафика, лёгкий air-бамп ~900 Гц, RMS 0.10. Модуляция огибающей 0.08→0.03. | https://mildlyuseless.com/res/ambience-room-tone-loop (прямая ссылка: https://mildlyuseless.com/res/sfx/ambience/ambience-room-tone-loop.wav) | Mildly Useless | CC0 1.0 |
+| `fridge_hum_loop.wav` | fridge | Бытовой гул техники (морозилка/вентилятор): моторный гул 108/216 Гц + мягкая воздушная струя. Ресемплинг 44.1→22.05 kHz mono, low-pass 2.4–3.6 кГц, RMS 0.08. Заменил визжащий мотор 237/297 Гц из старого файла (читался как «завод»). | https://mildlyuseless.com/res/ambience-fan-hum-loop (прямая ссылка: https://mildlyuseless.com/res/sfx/ambience/ambience-fan-hum-loop.wav) | Mildly Useless | CC0 1.0 |
+| `street_night_loop.ogg` | street | Тихая ночная улица: ровный дальний трафик-гул без выраженных пасс-баев. Из 153-с дорожки выбран самый шовный 20-сегмент, equal-power кроссфейд-петля 1 с, mono 22.05 kHz, low-pass 1.5–2.6 кГц (дальняя перспектива), AGC против прибоев, RMS 0.10. Модуляция 0.68→0.15. Заменил `street_highway_loop.ogg` (шоссе с проездами читалось как «прибой»). | https://opengameart.org/content/background-drones-vol-2 (файл: https://opengameart.org/sites/default/files/streets_loop.flac) | Tsorthan Grove | CC0 1.0 |
+| `pc_machine_loop.ogg` | pc | Мягкий гул электроники/вентилятора. Обработан в раунде 2: FFT-нож тонов 81/135/189 Гц (машинный «завод»), AGC, mono 22.05 kHz, RMS 0.10. | https://opengameart.org/content/100-cc0-sfx-2 (файл sfx100v2_loop_machine_01.ogg: https://opengameart.org/sites/default/files/sfx_100_v2.zip) | rubberduck | CC0 1.0 |
 | `music_chilllofir_loop.ogg` | music | Диегетическая музыка с тусовки: lo-fi hip hop инструментал, 97 с seamless-петля. Оригинал omfgdude «Chill lofi inspired», loop-редакция qubodup. | https://opengameart.org/content/chill-lofi-inspired-loop-edit (файл: https://opengameart.org/sites/default/files/chilllofir-loop.ogg) | omfgdude, loop-редакция qubodup | CC0 1.0 |
 | `crowd_cafe_murmur.wav` | crowd | Гул толпы: много голосов, слов не разобрать. 15.5 с seamless-петля. Перекодирован: 44.1→22.05 kHz mono, кроссфейд-петля 0.5 с. | https://mildlyuseless.com/res/ambience-cafe-murmur-loop (прямая ссылка: https://mildlyuseless.com/res/sfx/ambience/ambience-cafe-murmur-loop.wav) | Mildly Useless | CC0 1.0 |
-| (нет файла) | sub | Глубокий дрон тревоги 40/40.7 Гц с LFO — остался процедурный синтез (`_synth_sub`). | — | — | — |
+| (нет файла) | sub | Глубокий дрон тревоги 40/40.7 Гц (лёгкое биение 0.7 Гц, без LFO-пульсации) — процедурный синтез (`_synth_sub`). | — | — | — |
 
 ## Бонусные файлы (в assets/sfx, пока не подключены к сценам)
 
@@ -38,7 +38,8 @@
 
 - CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/ — использование
   без указания авторства; атрибуция выше — на всякий случай, по-хорошему.
-- Кроссфейд-петли (vent, crowd, fridge) делались локальным скриптом при
-  подготовке (уменьшение длительности хвоста на 0.5 с и вживление его в
-  начало), сам материал не изменялся.
+- Кроссфейд-петли (vent, crowd, fridge, street) делались локальными скриптами
+  при подготовке; обработка раунда 2 (ножы тонов, AGC-выравнивание огибающей,
+  ресемплинг, нормализация RMS) — тем же способом, материал исходников не
+  выкладывался.
 - Шаги в `player.gd` пока остаются синтезом — файлы выше отложены на будущее.
