@@ -3,12 +3,25 @@ extends Node3D
 
 func _ready() -> void:
 	Game.current_location = "l6_friend"
-	AudioDirector.set_layer("fridge", 0.25)
-	AudioDirector.set_layer("street", 0.2)
+	AudioDirector.set_layer_bulk({"fridge": 0.25, "street": 0.2, "music": 0.08, "crowd": 0.0})
 	$Friend.on_interact = _talk
 	$Sofa.on_interact = _sleep
 	Game.set_tension(50.0)
+	_tv_light = $TVLight
+	# Тесная комната: PS1-зум.
+	var pl: Node3D = get_tree().get_first_node_in_group("player")
+	if pl != null and pl.get("camera") != null:
+		pl.camera.fov = 58
+	Dialog.set_objective("Расскажи другу")
 	TestHarness.log_event("scene_entered", {"scene": "l6_friend"})
+
+func _process(_delta: float) -> void:
+	if _tv_light != null:
+		var t := Time.get_ticks_msec() / 1000.0
+		# Мерцание телевизора: синие пульсации на стенах.
+		_tv_light.light_energy = 0.3 + 0.2 * absf(sin(t * 7.3) * sin(t * 2.1)) + 0.08 * sin(t * 21.0)
+
+var _tv_light: OmniLight3D
 
 func _wait(sec: float) -> void:
 	await get_tree().create_timer(sec).timeout
@@ -17,11 +30,13 @@ func _talk() -> void:
 	if Dialog.active:
 		return
 	await Dialog.say("Друг", "Ну. Рассказывай.")
-	await Dialog.say("", "Ты рассказываешь. Про фото. Про улицу. Про спину.")
+	await Dialog.say("", "Ты рассказываешь. Про фото. Про улицу. Про то, что за тобой ходят.")
 	await Dialog.say("Друг", "Покажи.")
 	var c: int = await Dialog.choose(["Я удалил.", "Вот, смотри."])
 	Dialog.hide_choices()
 	if c == 0:
+		Phone.gallery.clear()
+		TestHarness.log_event("gallery_cleared", {})
 		await Dialog.say("Друг", "Все?")
 		await Dialog.say("", "Я аккаунты блокировал. Переписку удалил.")
 		await Dialog.say("Друг", "Зачем?")

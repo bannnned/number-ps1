@@ -20,7 +20,7 @@ func _ready() -> void:
 func push_photo(photo_id: String, thread_id: String = "unknown") -> void:
 	gallery.append(photo_id)
 	unread_pushes += 1
-	add_message(thread_id, "them", "[фото] " + photo_id)
+	add_message(thread_id, "them", "[фото]")
 	push_received.emit(photo_id)
 	TestHarness.log_event("phone_push", {"photo": photo_id, "thread": thread_id})
 

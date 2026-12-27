@@ -10,12 +10,25 @@ signal prompt_changed(text: String)
 
 var active := false
 
+signal objective_changed(text: String)
+
+var objective := ""
+
+## Система целей: подсказка игроку, что делать сейчас (кратко, внизу слева).
+func set_objective(text: String) -> void:
+	objective = text
+	objective_changed.emit(text)
+
 func _ready() -> void:
 	add_child(preload("res://ui/dialog/dialog_ui.gd").new())
+	add_child(preload("res://ui/objective/objective_label.gd").new())
 
-func say(npc_name: String, text: String, dur: float = 2.2) -> void:
+func say(npc_name: String, text: String, dur: float = -1.0) -> void:
 	active = true
 	line_shown.emit(npc_name, text)
+	# Длительность по длине строки — длинные монологи не пролетают.
+	if dur < 0.0:
+		dur = clampf(1.2 + text.length() * 0.055, 2.2, 6.0)
 	await get_tree().create_timer(dur).timeout
 
 func choose(choices: Array) -> int:

@@ -1,6 +1,7 @@
 extends Node3D
-## Флоу-контроллер M1: серия пушей и реакций. Пауза между событиями
-## в тест-режиме ускоряется в 5 раз.
+## Сцены 2–6 «Улица» (L2): одиночество, серия фото, «это я».
+## Каркас: лес (новый аккаунт) → дорожка (наводка) → остановка/двор/универ →
+## лес с телом → «это я» → у друга.
 
 var _scale := 1.0
 
@@ -16,17 +17,16 @@ func _wait(sec: float) -> void:
 	await get_tree().create_timer(sec * _scale).timeout
 
 func _flow() -> void:
-	Game.set_tension(8.0)
+	Game.set_tension(14.0)
 	await _wait(3.0)
 	Phone.add_message("friend", "them", "ты дома?")
 	Phone.set_choices("friend", ["да", "почти"])
 	await _wait(5.0)
-	Phone.push_photo("p01")
-	await _wait(2.0)
-	Phone.add_message("friend", "them", "что это у тебя)")
-	Phone.set_choices("friend", ["хз", "шаверма?"])
-	await _wait(4.0)
+	# Сцена 2: фото ночного леса с нового аккаунта — география стала невероятной.
 	Phone.push_photo("p09")
+	await _wait(1.0)
+	await Dialog.say("", "Лес. Я в этом лесу не был.")
+	Dialog.end()
 	await _wait(4.0)
 	Phone.push_photo("p04")
 	# дальше управляет _on_identified
@@ -37,6 +37,10 @@ func _on_identified(id: String) -> void:
 			Game.set_tension(22.0)
 			_after(2.0, func():
 				Phone.add_message("friend", "them", "откуда это фото?"))
+			_after(4.0, func():
+				await Dialog.say("", "Снято с дорожки. Встану туда, где стоял снимавший.")
+				Dialog.end()
+				Dialog.set_objective("Встань там, откуда снято фото"))
 			_after(6.0, func():
 				Phone.push_photo("p05"))
 		"p05":
@@ -53,10 +57,21 @@ func _on_identified(id: String) -> void:
 			_after(1.0, func():
 				AudioDirector.duck(2.0, 0.05))
 			_after(1.5, func():
+				await Dialog.say("", "Это я. Только что там стоял.")
+				Dialog.end())
+			_after(3.0, func():
+				await Dialog.say("", "Ты отправляешь фото. Жалеешь сразу.")
+				Dialog.end())
+			_after(4.0, func():
+				var c: int = await Dialog.choose(["смотри", "не открывай"])
+				Dialog.hide_choices()
+				await Dialog.say("Друг", "...")
+				Dialog.end())
+			_after(6.0, func():
 				Phone.add_message("friend", "them", "эй. где ты. отвечай"))
-			_after(2.5, func():
+			_after(7.0, func():
 				Phone.add_message("friend", "them", "это улица твоя?"))
-			_after(8.0, func():
+			_after(10.0, func():
 				# Сцена 8: к другу, ночёвка, утром — своя квартира.
 				get_tree().change_scene_to_file("res://scenes/l6_friend.tscn"))
 			TestHarness.log_event("m1_flow_complete", {})

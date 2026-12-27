@@ -6,6 +6,10 @@ const SPRINT_SPEED := 5.4
 const MOUSE_SENSITIVITY := 0.0025
 const MAX_PITCH := 1.4
 
+const STEP_RATE := 22050
+var _step_player: AudioStreamPlayer
+var _step_accum := 0.0
+
 @onready var camera: Camera3D = $Camera3D
 
 var _pitch := 0.0
@@ -30,6 +34,31 @@ func _ready() -> void:
 	add_to_group("player")
 	if not TestHarness.test_mode:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_build_steps()
+
+func _build_steps() -> void:
+	# Шаги: шорох (шум с затуханием) + щелчок пятки — синтез в коде.
+	var rate := 22050
+	var n := int(rate * 0.16)
+	var samples := PackedFloat32Array()
+	samples.resize(n)
+	for i in n:
+		var t := float(i) / rate
+		var noise_env := exp(-t * 34.0)
+		var click := sin(TAU * 92.0 * t) * exp(-t * 60.0) * 0.6
+		samples[i] = noise_env * 0.35 + click * 0.5
+	var bytes := PackedByteArray()
+	bytes.resize(n * 2)
+	for i in n:
+		bytes.encode_s16(i * 2, int(clampf(samples[i], -1.0, 1.0) * 30000.0))
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = rate
+	stream.data = bytes
+	_step_player = AudioStreamPlayer.new()
+	_step_player.stream = stream
+	_step_player.volume_db = -9.0
+	add_child(_step_player)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not Dialog.active:
@@ -75,6 +104,21 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= 9.8 * delta
 	move_and_slide()
 	_update_interactable()
+	_update_steps(delta)
+
+func _update_steps(delta: float) -> void:
+	if not is_on_floor():
+		return
+	var hspeed := sqrt(velocity.x * velocity.x + velocity.z * velocity.z)
+	if hspeed < 0.4:
+		_step_accum = minf(_step_accum, 1.6)
+		return
+	_step_accum += hspeed * delta
+	var thresh := 2.4 if Input.is_action_pressed("sprint") else 1.9
+	if _step_accum >= thresh:
+		_step_accum = 0.0
+		_step_player.pitch_scale = randf_range(0.9, 1.1)
+		_step_player.play()
 
 func _update_interactable() -> void:
 	if Dialog.active or Phone.is_open or finale_mode:

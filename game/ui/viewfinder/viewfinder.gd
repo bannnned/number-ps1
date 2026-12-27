@@ -4,7 +4,7 @@ extends CanvasLayer
 
 signal finished(matched: bool)
 
-const HINT_DELAY := 90.0
+const HINT_DELAY := 30.0
 
 var _photo_id := ""
 var _open_time := 0.0

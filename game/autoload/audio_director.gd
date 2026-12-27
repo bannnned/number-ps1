@@ -1,38 +1,29 @@
 extends Node
-## Директор звука: городской гул из 5 слоёв. Слои синтезируются в коде
-## (без внешних ассетов), петли бесшовные. Микс управляется Game.tension.
-## На вебе старт отложен до первого пользовательского ввода (unlock аудио).
+## Директор звука: городской гул из слоёв + диегетическая музыка/толпа тусовки.
+## Слои синтезируются в коде, петли бесшовные. Микс = сцена (scene_layers)
+## + tension (тревога). На вебе старт отложен до первого ввода.
 
 const RATE := 22050
-const LOOP_SEC := 4.0
+const LOOP_SEC := 4.286  # 8 тактов кика при 112 BPM — бесшовная музыка
 
-var layers := {"vent": 0.0, "fridge": 0.0, "street": 0.0, "pc": 0.0, "sub": 0.0}
+var layers := {"vent": 0.0, "fridge": 0.0, "street": 0.0, "pc": 0.0, "music": 0.0, "crowd": 0.0, "sub": 0.0}
+## Базовые уровни сцены (set_layer) — живут поверх tension-микса.
+var scene_layers := {"vent": 0.0, "fridge": 0.0, "street": 0.0, "pc": 0.0, "music": 0.0, "crowd": 0.0, "sub": 0.0}
 
 var _players := {}
 var _started := false
 var _log_accum := 0.0
-
-func silence() -> void:
-	## Полная цифровая тишина (финал сцены 13).
-	for layer_name in _players:
-		_players[layer_name].stop()
-		_players[layer_name].volume_db = -80.0
-	for layer_name in layers:
-		layers[layer_name] = 0.0
-	TestHarness.log_event("audio_silence", {})
-
+var _buzz_player: AudioStreamPlayer
 var _duck_factor := 1.0
 var _duck_until_ms := 0
 
-## Краткое «молчание»: гул почти исчезает и возвращается (переходы, «это я»).
-func duck(seconds: float, floor_level: float = 0.15) -> void:
-	_duck_factor = floor_level
-	_duck_until_ms = Time.get_ticks_msec() + int(seconds * 1000)
-	TestHarness.log_event("audio_duck", {"seconds": seconds})
-
 func _ready() -> void:
 	_build_players()
-	_build_buzz()
+	_buzz_player = AudioStreamPlayer.new()
+	_buzz_player.stream = _synth_buzz()
+	_buzz_player.volume_db = -6.0
+	add_child(_buzz_player)
+	Phone.push_received.connect(func(_id): _buzz_player.play())
 	if OS.has_feature("web"):
 		set_process(false)
 	else:
@@ -45,29 +36,6 @@ func start_audio() -> void:
 func _input(event: InputEvent) -> void:
 	if not _started and (event is InputEventKey or event is InputEventMouseButton) and not TestHarness.test_mode:
 		_start()
-
-var _buzz_player: AudioStreamPlayer
-
-func _build_buzz() -> void:
-	_buzz_player = AudioStreamPlayer.new()
-	_buzz_player.stream = _synth_buzz()
-	_buzz_player.volume_db = -6.0
-	add_child(_buzz_player)
-	Phone.push_received.connect(func(_id): _buzz_player.play())
-
-## Вибрация телефона: короткий двойной пульс, без стингера.
-func _synth_buzz() -> AudioStreamWAV:
-	var n := int(RATE * 0.7)
-	var out := PackedFloat32Array()
-	out.resize(n)
-	for i in n:
-		var t := float(i) / RATE
-		var pulse := 0.0
-		if t < 0.22 or (t > 0.32 and t < 0.54):
-			pulse = 1.0
-		var v := sin(TAU * 85.0 * t) * pulse * 0.5 + sin(TAU * 170.0 * t) * pulse * 0.2
-		out[i] = v
-	return _to_stream(out)
 
 func _start() -> void:
 	if _started:
@@ -84,6 +52,8 @@ func _build_players() -> void:
 		"fridge": _to_stream(_seamless(_synth_fridge())),
 		"street": _to_stream(_seamless(_synth_street())),
 		"pc": _to_stream(_seamless(_synth_pc())),
+		"music": _to_stream(_synth_music()),
+		"crowd": _to_stream(_seamless(_synth_crowd())),
 		"sub": _to_stream(_seamless(_synth_sub())),
 	}
 	for layer_name in streams:
@@ -94,21 +64,50 @@ func _build_players() -> void:
 		_players[layer_name] = p
 
 func set_layer(layer_name: String, value: float) -> void:
-	if layers.has(layer_name):
-		layers[layer_name] = clampf(value, 0.0, 1.0)
+	if scene_layers.has(layer_name):
+		scene_layers[layer_name] = clampf(value, 0.0, 1.0)
+
+func set_layer_bulk(values: Dictionary) -> void:
+	for key in values:
+		set_layer(String(key), float(values[key]))
+
+func silence() -> void:
+	## Полная цифровая тишина (финал сцены 13).
+	for layer_name in _players:
+		_players[layer_name].stop()
+		_players[layer_name].volume_db = -80.0
+	for layer_name in layers:
+		layers[layer_name] = 0.0
+		scene_layers[layer_name] = 0.0
+	TestHarness.log_event("audio_silence", {})
+
+## Возврат после тишины (эпилог: тёплый гул новой тусовки).
+func revive() -> void:
+	for layer_name in _players:
+		if not _players[layer_name].playing:
+			_players[layer_name].play()
+	_started = true
+
+## Краткое «молчание»: гул почти исчезает и возвращается (переходы, «это я»).
+func duck(seconds: float, floor_level: float = 0.15) -> void:
+	_duck_factor = floor_level
+	_duck_until_ms = Time.get_ticks_msec() + int(seconds * 1000)
+	TestHarness.log_event("audio_duck", {"seconds": seconds})
 
 func _process(delta: float) -> void:
-	var t: float = Game.tension / 100.0
+	var t_eff := clampf((Game.tension - 10.0) / 60.0, 0.0, 1.0)
 	if _duck_until_ms != 0 and Time.get_ticks_msec() > _duck_until_ms:
 		_duck_until_ms = 0
 		_duck_factor = 1.0
-	# Целевые уровни: базовый «уют», который с ростом тревоги уходит в суб-бас.
+	# Целевые уровни: сцена задаёт базу, tension добавляет тревогу.
 	var targets := {
-		"vent": 0.28 + 0.1 * t,
-		"street": 0.4 - 0.15 * t,
-		"fridge": 0.0,
-		"pc": 0.0,
-		"sub": t * t * 0.55,
+		"vent": maxf(0.24 + 0.1 * t_eff, scene_layers["vent"]),
+		"street": maxf(maxf(0.4 - 0.25 * t_eff, 0.12), scene_layers["street"]),
+		"fridge": scene_layers["fridge"],
+		"pc": scene_layers["pc"],
+		"music": scene_layers["music"],
+		"crowd": scene_layers["crowd"],
+		"sub": t_eff * t_eff * 0.55,
 	}
 	for layer_name in targets:
 		var target: float = targets[layer_name] * _duck_factor
@@ -208,12 +207,76 @@ func _synth_pc() -> PackedFloat32Array:
 		out[i] = sin(TAU * 120.0 * t) * 0.25 + raw[i] * 0.05
 	return out
 
-## Суб-бас тревоги: 40 Гц.
+## Суб-бас тревоги: детюн-пара 40 + 40.7 Гц с медленным LFO — биения 0.7 Гц.
 func _synth_sub() -> PackedFloat32Array:
 	var n := int(RATE * LOOP_SEC)
 	var out := PackedFloat32Array()
 	out.resize(n)
 	for i in n:
 		var t := float(i) / RATE
-		out[i] = sin(TAU * 40.0 * t) * 0.8
+		var lfo := 0.7 + 0.3 * sin(TAU * 0.1 * t)
+		out[i] = (sin(TAU * 40.0 * t) * 0.5 + sin(TAU * 40.7 * t) * 0.45) * lfo
 	return out
+
+## Диегетическая музыка тусовки «из соседней комнаты»: кик 112 BPM + хэты.
+func _synth_music() -> PackedFloat32Array:
+	var n := int(RATE * LOOP_SEC)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var bpm := 112.0
+	var beat := 60.0 / bpm
+	var beat_samples := int(beat * RATE)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4242
+	var hat_raw := _noise(n, rng)
+	for i in n:
+		var pos_in_beat := float(i % beat_samples) / RATE
+		# кик: синус 55 Гц с быстрым экспоненциальным затуханием
+		var kick_env := exp(-pos_in_beat * 18.0)
+		var kick := sin(TAU * 55.0 * pos_in_beat) * kick_env * 0.9
+		# хэт на оффбите: короткий шумовой всплеск
+		var hat_pos := pos_in_beat - beat * 0.5
+		var hat := 0.0
+		if hat_pos > 0.0 and hat_pos < 0.06:
+			hat = hat_raw[i] * exp(-hat_pos * 90.0) * 0.25
+		# глухо, как через стену: просто тихо и низко
+		out[i] = clampf(kick * 0.6 + hat, -1.0, 1.0)
+	return out
+
+## Гул толпы: ленивый шум через полосы + редкие «всплески смеха».
+func _synth_crowd() -> PackedFloat32Array:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7777
+	var raw := _noise(int(RATE * LOOP_SEC), rng)
+	var n := raw.size()
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var acc1 := 0.0
+	var acc2 := 0.0
+	var laughs: Array = [0.9, 2.2, 3.5]
+	for i in n:
+		var t := float(i) / RATE
+		acc1 = lerpf(acc1, raw[i], 0.045)
+		acc2 = lerpf(acc2, raw[i], 0.14)
+		var v := (acc1 * 2.2 + acc2 * 1.4) * 0.35
+		for lt: float in laughs:
+			var dt: float = t - lt
+			if dt > 0.0 and dt < 0.5:
+				var env := sin(dt / 0.5 * PI)
+				v += raw[(i + int(lt * 137.0)) % n] * env * 0.5
+		out[i] = clampf(v, -0.8, 0.8)
+	return out
+
+## Вибрация телефона: короткий двойной пульс, без стингера.
+func _synth_buzz() -> AudioStreamWAV:
+	var n := int(RATE * 0.7)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	for i in n:
+		var t := float(i) / RATE
+		var pulse := 0.0
+		if t < 0.22 or (t > 0.32 and t < 0.54):
+			pulse = 1.0
+		var v := sin(TAU * 85.0 * t) * pulse * 0.5 + sin(TAU * 170.0 * t) * pulse * 0.2
+		out[i] = v
+	return _to_stream(out)

@@ -24,8 +24,8 @@ func _register_defaults() -> void:
 	register("p03", {"source": "file", "path": "res://assets/photos/ai/p03.png",
 		"note": "Промзона. Кирпич, забор, небо. Что это значит?"})
 	register("p02", {"source": "world", "functional": false,
-		"pos": Vector3(-6.4, 1.5, -2.8), "look_at": Vector3(-10.3, 1.5, -2.8),
-		"note": "Надпись в туалете. Номер кто-то начал писать и бросил."})
+		"pos": Vector3(-12.4, 1.5, -2.3), "look_at": Vector3(-13.28, 1.45, -2.3),
+		"note": "Вспышка. Нацарапанная надпись. Номер кто-то начал писать и бросил."})
 	register("p01", {"source": "file", "path": "res://assets/photos/ai/p01.png",
 		"note": "Что это?.. Пол. Чего-то мокрое. Непонятно."})
 	register("p09", {"source": "file", "path": "res://assets/photos/ai/p09.png",
@@ -40,7 +40,7 @@ func _register_defaults() -> void:
 		"note": "Остановка. Наша."})
 	register("p11", {"source": "world", "functional": true, "scene": "m1_street",
 		"pos": Vector3(2.0, 1.7, -20.0), "look_at": Vector3(0.0, 1.2, 3.0),
-		"note": "Широкая улица. Присмотрись."})
+		"note": "Широкая улица. На тротуаре кто-то стоит."})
 
 func register(id: String, data: Dictionary) -> void:
 	photos[id] = data

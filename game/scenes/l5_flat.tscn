@@ -109,6 +109,9 @@ ambient_light_energy = 0.7
 
 [sub_resource type="ShaderMaterial" id="post_mat"]
 shader = ExtResource("4_post")
+shader_parameter/color_levels = 8.0
+shader_parameter/scanline_strength = 0.3
+shader_parameter/vignette_strength = 0.38
 
 [node name="L5Flat" type="Node3D"]
 script = ExtResource("1_flow")

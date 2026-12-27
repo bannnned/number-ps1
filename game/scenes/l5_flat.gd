@@ -10,10 +10,13 @@ var _end_label: Label
 
 func _ready() -> void:
 	Game.current_location = "l5_flat"
-	AudioDirector.set_layer("street", 0.15)
+	AudioDirector.set_layer_bulk({"fridge": 0.3, "vent": 0.2})
 	$Bed.on_interact = _sleep
 	$Door.on_interact = _door
 	Game.set_tension(25.0)
+	var pl: Node3D = get_tree().get_first_node_in_group("player")
+	if pl != null and pl.get("camera") != null:
+		pl.camera.fov = 58
 	TestHarness.log_event("scene_entered", {"scene": "l5_flat"})
 	_make_fade()
 	if TestHarness.test_mode:
@@ -115,6 +118,9 @@ func _cut(way: String) -> void:
 	if TestHarness.test_mode:
 		return
 	_black.color.a = 1.0
+	# Эпилог: «тёплый гул новой тусовки, страшнее стингера» — тишину оживляем.
+	AudioDirector.revive()
+	AudioDirector.set_layer_bulk({"vent": 0.2, "music": 0.25, "crowd": 0.3})
 	await _wait(3.0)
 	_end_label.text = "..."
 	var tw := create_tween()
@@ -123,7 +129,9 @@ func _cut(way: String) -> void:
 	await _wait(2.0)
 	_end_label.text = "Позже. Другое место.\nЧей-то телефон вибрирует."
 	await _wait(3.0)
-	_end_label.text = "Знакомое фото.\nВ углу кадра — край чьего-то ковра."
+	_end_label.text = "Знакомое фото.\nВ углу кадра — знакомый линолеум."
+	await _wait(3.0)
+	_end_label.text = "Новое сообщение. Неизвестный аккаунт."
 	await _wait(3.0)
 	_end_label.text = "НОМЕР.\nВертикальный срез. Конец прототипа."
 	await _wait(3.0)

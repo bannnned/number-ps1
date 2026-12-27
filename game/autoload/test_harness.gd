@@ -144,42 +144,71 @@ func _run_m1_test() -> void:
 	get_tree().quit(0 if ok else 1)
 
 ## M2: сцена 1 «тусовка» — диалоги, письмо, приход месива, разрешение выйти.
+## M2: сцена 1 «тусовка» — полный каркас целей: девушка → друг → отправка →
+## месиво → реакции → ответ → тишина → выход.
 func _run_m2_test() -> void:
+	var t0: int = 0
 	var ok := true
+	auto_choice = 0
+	await get_tree().create_timer(1.0).timeout
 	var scene: Node = get_tree().current_scene
 	if scene == null or not scene.has_method("_talk_friend"):
 		ok = false
 		log_event("check_failed", {"what": "scene_wrong", "scene": scene})
 	if ok:
-		auto_choice = 0
-		await scene._talk_friend()
 		await scene._talk_girl()
-		var choices: Array = Phone.threads.get("unknown", {}).get("choices", [])
-		log_event("m2_task_given", {"choices": choices})
-		if choices.is_empty():
+		if not scene.talked_girl:
 			ok = false
-			log_event("check_failed", {"what": "no_task"})
+			log_event("check_failed", {"what": "girl_not_talked"})
+	if ok:
+		# ждём, пока друг дойдёт до группы
+		t0 = Time.get_ticks_msec()
+		while not scene._friend_ready and Time.get_ticks_msec() - t0 < 30000:
+			await get_tree().process_frame
+		if not scene._friend_ready:
+			ok = false
+			log_event("check_failed", {"what": "friend_never_arrived"})
+	if ok:
+		await scene._talk_friend()
+		t0 = Time.get_ticks_msec()
+		while Phone.threads.get("unknown", {}).get("choices", []).is_empty() \
+				and Time.get_ticks_msec() - t0 < 10000:
+			await get_tree().process_frame
+		if Phone.threads.get("unknown", {}).get("choices", []).is_empty():
+			ok = false
+			log_event("check_failed", {"what": "no_stage1_choices"})
 	if ok:
 		Phone.add_message("unknown", "me", "сам ты долбоёб")
 		Phone.choice_sent.emit("unknown", 0)
-		var t0 := Time.get_ticks_msec()
+		t0 = Time.get_ticks_msec()
 		while not Phone.gallery.has("p01") and Time.get_ticks_msec() - t0 < 15000:
 			await get_tree().process_frame
 		if not Phone.gallery.has("p01"):
 			ok = false
 			log_event("check_failed", {"what": "p01_not_pushed"})
 	if ok:
-		var t0 := Time.get_ticks_msec()
-		while not scene.can_leave and Time.get_ticks_msec() - t0 < 15000:
+		# ждём, пока установятся варианты второго сообщения
+		t0 = Time.get_ticks_msec()
+		while Phone.threads.get("unknown", {}).get("choices", []).is_empty() \
+				and Time.get_ticks_msec() - t0 < 20000:
+			await get_tree().process_frame
+		if Phone.threads.get("unknown", {}).get("choices", []).is_empty():
+			ok = false
+			log_event("check_failed", {"what": "no_stage2_choices"})
+	if ok:
+		Phone.add_message("unknown", "me", "это твоя комната, мудак?")
+		Phone.choice_sent.emit("unknown", 0)
+		t0 = Time.get_ticks_msec()
+		while not scene.can_leave and Time.get_ticks_msec() - t0 < 20000:
 			await get_tree().process_frame
 		if not scene.can_leave:
 			ok = false
 			log_event("check_failed", {"what": "cannot_leave"})
-		# Визуальная проверка туалета: телепорт к дверному проёму.
+		# Визуальная проверка туалета: телепорт к проёму.
 		var pl: Node3D = get_tree().get_first_node_in_group("player")
 		if pl != null:
-			pl.global_position = Vector3(-6.2, 0.05, -2.8)
-			pl.look_at(Vector3(-10.4, pl.global_position.y, -2.8))
+			pl.global_position = Vector3(-8.2, 0.05, -2.7)
+			pl.look_at(Vector3(-13.4, pl.global_position.y, -2.7))
 			await get_tree().create_timer(0.5).timeout
 			take_screenshot("toilet")
 	auto_choice = -1
@@ -209,8 +238,8 @@ func _run_m3_test() -> void:
 			if not Phone.gallery.has("p13"):
 				ok = false
 				log_event("check_failed", {"what": "p13_not_pushed"})
-			# ждём фазу «держись» (set_finale), затем имитируем обернуться
-			t0 = Time.get_ticks_msec()
+			# ждём фазу «держись» (set_finale), затем имитируем исход
+				t0 = Time.get_ticks_msec()
 			while not player.finale_mode and Time.get_ticks_msec() - t0 < 20000:
 				await get_tree().process_frame
 			if not player.finale_mode:
@@ -234,6 +263,7 @@ func _run_m3_test() -> void:
 
 ## M5: у друга — диалог, верит, сон, переход к своей квартире.
 func _run_m5_test() -> void:
+	var t0: int = 0
 	var ok := true
 	auto_choice = 0
 	await get_tree().create_timer(1.0).timeout
@@ -248,7 +278,7 @@ func _run_m5_test() -> void:
 			log_event("check_failed", {"what": "cannot_sleep"})
 	if ok:
 		await scene._sleep()
-		var t0 := Time.get_ticks_msec()
+		t0 = Time.get_ticks_msec()
 		var next_scene: Node = null
 		while Time.get_ticks_msec() - t0 < 15000:
 			next_scene = get_tree().current_scene
@@ -267,6 +297,7 @@ func _run_m5_test() -> void:
 
 ## M6: универ — разговор, вибрация, выход на улицу.
 func _run_m6_test() -> void:
+	var t0: int = 0
 	var ok := true
 	auto_choice = 0
 	await get_tree().create_timer(1.0).timeout
@@ -276,7 +307,7 @@ func _run_m6_test() -> void:
 		log_event("check_failed", {"what": "scene_wrong"})
 	if ok:
 		await scene._talk()
-		var t0 := Time.get_ticks_msec()
+		t0 = Time.get_ticks_msec()
 		while not Phone.gallery.has("p03") and Time.get_ticks_msec() - t0 < 15000:
 			await get_tree().process_frame
 		if not Phone.gallery.has("p03"):
@@ -284,7 +315,7 @@ func _run_m6_test() -> void:
 			log_event("check_failed", {"what": "p03_not_pushed"})
 	if ok:
 		scene._leave()
-		var t0 := Time.get_ticks_msec()
+		t0 = Time.get_ticks_msec()
 		var next_scene: Node = null
 		while Time.get_ticks_msec() - t0 < 15000:
 			next_scene = get_tree().current_scene
