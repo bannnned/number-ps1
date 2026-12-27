@@ -135,6 +135,34 @@ $g.Dispose()
 Add-NoiseFlash $bmp 9 22 320 240 520 0.5 0.45
 Save $bmp "p02.png"
 
+# --- p03: промзона --------------------------------------------------------
+$bmp = New-Object System.Drawing.Bitmap($W, $H)
+$g = [System.Drawing.Graphics]::FromImage($bmp)
+$g.Clear([System.Drawing.Color]::FromArgb(255, 150, 152, 155))
+# небо: верхняя треть
+$sky = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 138, 145, 152))
+$g.FillRectangle($sky, 0, 0, $W, 150)
+# кирпичная стена
+$brick = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 112, 66, 52))
+$g.FillRectangle($brick, 0, 150, $W, 210)
+$r6 = New-Object System.Random(77)
+for ($row = 0; $row -lt 9; $row++) {
+  $yy = 150 + $row * 23
+  for ($col = 0; $col -lt 18; $col++) {
+    $xx = $col * 40 + ($row % 2) * 20
+    $shade = 100 + $r6.Next(26)
+    $br = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, $shade + 10, $shade - 40, $shade - 52))
+    $g.FillRectangle($br, $xx + 2, $yy + 2, 36, 19)
+    $br.Dispose()
+  }
+}
+# кусок забора: вертикальные прутья справа
+$fence = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 60, 62, 66))
+for ($k = 0; $k -lt 12; $k++) { $g.FillRectangle($fence, 480 + $k * 14, 140, 4, 220) }
+$g.Dispose()
+Add-NoiseFlash $bmp 11 24 260 200 620 0.5 0.5
+Save $bmp "p03.png"
+
 Write-Host "DONE"
 
 

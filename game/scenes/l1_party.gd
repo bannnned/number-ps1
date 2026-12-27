@@ -84,10 +84,8 @@ func _on_choice_sent(thread_id: String, _index: int) -> void:
 	TestHarness.log_event("party_can_leave", {})
 
 func _leave() -> void:
-	if not can_leave:
-		await Dialog.say("", "Пока рано. Письмо ещё не отправлено.")
-		Dialog.end()
-		return
-	Game.set_tension(12.0)
+	await Dialog.say("", "Следующий день.")
+	Dialog.end()
+	Game.set_tension(15.0)
 	TestHarness.log_event("party_left", {})
-	get_tree().change_scene_to_file("res://scenes/m1_street.tscn")
+	get_tree().change_scene_to_file.call_deferred("res://scenes/l3_uni.tscn")

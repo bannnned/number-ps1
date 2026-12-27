@@ -54,6 +54,7 @@ const SCENE_MAP := {
 	"m3": "res://scenes/l5_flat.tscn",
 	"m4": "res://scenes/l5_flat.tscn",
 	"m5": "res://scenes/l6_friend.tscn",
+	"m6": "res://scenes/l3_uni.tscn",
 }
 
 func _run_smoke_test() -> void:
@@ -76,6 +77,9 @@ func _run_smoke_test() -> void:
 		return
 	if test_script == "m5":
 		await _run_m5_test()
+		return
+	if test_script == "m6":
+		await _run_m6_test()
 		return
 	var player: Node3D = get_tree().get_first_node_in_group("player")
 	var ok := true
@@ -250,6 +254,42 @@ func _run_m5_test() -> void:
 			log_event("check_failed", {"what": "no_transition"})
 	auto_choice = -1
 	take_screenshot("m5")
+	log_event("test_end", {"status": "ok" if ok else "fail"})
+	await get_tree().create_timer(0.3).timeout
+	get_tree().quit(0 if ok else 1)
+
+## M6: универ — разговор, вибрация, выход на улицу.
+func _run_m6_test() -> void:
+	var ok := true
+	auto_choice = 0
+	await get_tree().create_timer(1.0).timeout
+	var scene: Node = get_tree().current_scene
+	if scene == null or not scene.has_method("_talk"):
+		ok = false
+		log_event("check_failed", {"what": "scene_wrong"})
+	if ok:
+		await scene._talk()
+		var t0 := Time.get_ticks_msec()
+		while not Phone.gallery.has("p03") and Time.get_ticks_msec() - t0 < 15000:
+			await get_tree().process_frame
+		if not Phone.gallery.has("p03"):
+			ok = false
+			log_event("check_failed", {"what": "p03_not_pushed"})
+	if ok:
+		scene._leave()
+		var t0 := Time.get_ticks_msec()
+		var next_scene: Node = null
+		while Time.get_ticks_msec() - t0 < 15000:
+			next_scene = get_tree().current_scene
+			if next_scene != null and next_scene.name == "M1Street":
+				break
+			await get_tree().process_frame
+		log_event("m6_next_scene", {"name": next_scene.name if next_scene else "none"})
+		if next_scene == null or next_scene.name != "M1Street":
+			ok = false
+			log_event("check_failed", {"what": "no_transition"})
+	auto_choice = -1
+	take_screenshot("m6")
 	log_event("test_end", {"status": "ok" if ok else "fail"})
 	await get_tree().create_timer(0.3).timeout
 	get_tree().quit(0 if ok else 1)
