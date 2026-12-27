@@ -8,6 +8,8 @@ func _ready() -> void:
 	AudioDirector.set_layer_bulk({"fridge": 0.25, "street": 0.2, "music": 0.08, "crowd": 0.0})
 	$Friend.on_interact = _talk
 	$Sofa.on_interact = _sleep
+	$EntryDoor.on_interact = _entry_door
+	$KitchenTable.on_interact = _tea
 	Game.set_tension(30.0)
 	_tv_light = $TVLight
 	# Тесная комната: PS1-зум.
@@ -27,6 +29,22 @@ var _tv_light: OmniLight3D
 
 func _wait(sec: float) -> void:
 	await get_tree().create_timer(sec).timeout
+
+func _entry_door() -> void:
+	if Dialog.active:
+		return
+	await Dialog.say("", "Друг запер на два оборота. Не обсуждалось.")
+	Dialog.end()
+
+func _tea() -> void:
+	if Dialog.active:
+		return
+	if not talked:
+		await Dialog.say("", "Позже. Сначала — рассказ.")
+		Dialog.end()
+		return
+	await Dialog.say("", "Он молча наливает два. Горячо.")
+	Dialog.end()
 
 func _talk() -> void:
 	if Dialog.active:

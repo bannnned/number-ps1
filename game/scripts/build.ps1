@@ -13,7 +13,11 @@ $godotStd  = Join-Path $root "tools\godot-standard\Godot_v4.4-stable_win64_conso
 function Export-Preset([string]$Preset, [string]$OutFile, [string]$Editor) {
   $outDir = Split-Path -Parent $OutFile
   if (-not (Test-Path $outDir)) { New-Item -ItemType Directory -Path $outDir | Out-Null }
-  & $Editor --headless --path $proj --export-release $Preset $OutFile
+  # Godot пишет часть лога в stderr; при Stop любая строка stderr рвёт экспорт
+  # на середине (и оставляет висячий процесс редактора). Ловим как обычный вывод.
+  $ErrorActionPreference = "Continue"
+  & $Editor --headless --path $proj --export-release $Preset $OutFile 2>&1 | ForEach-Object { "$_" }
+  $ErrorActionPreference = "Stop"
   if ($LASTEXITCODE -ne 0) { throw "EXPORT FAILED: $Preset" }
   Write-Host "OK: $OutFile"
 }

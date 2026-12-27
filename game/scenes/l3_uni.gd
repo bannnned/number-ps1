@@ -10,6 +10,10 @@ func _ready() -> void:
 	$Girl.on_interact = _talk
 	$Friend.on_interact = _talk
 	$Exit.on_interact = _leave
+	$Board.on_interact = _board
+	$Stairs.on_interact = _stairs
+	$Cooler.on_interact = _cooler
+	$Npc2.focus_on($Board1)
 	Game.set_tension(15.0)
 	Dialog.set_objective("Поговори с девушкой")
 	TestHarness.log_event("scene_entered", {"scene": "l3_uni"})
@@ -56,6 +60,38 @@ func _talk() -> void:
 	Dialog.end()
 	talked = true
 	Dialog.set_objective("Выйди из корпуса")
+	_stage_actors()
+
+func _board() -> void:
+	if Dialog.active:
+		return
+	await Dialog.say("", "Списки групп. Твоей фамилии нет. Или есть — не найти.")
+	Dialog.end()
+
+func _stairs() -> void:
+	if Dialog.active:
+		return
+	await Dialog.say("", "Пары наверху. Не там.")
+	Dialog.end()
+
+func _cooler() -> void:
+	if Dialog.active:
+		return
+	await Dialog.say("", "Придётся ждать, пока нальётся.")
+	Dialog.end()
+
+## После разговора герои уходят «на пары» — к аудитории Door4, болтая друг с другом.
+func _stage_actors() -> void:
+	$Girl.walk_to(Vector3(0.25, 0, -1.2), 1.4, _girl_arrived)
+	$Friend.walk_to(Vector3(0.75, 0, -1.2), 1.4, _friend_arrived)
+
+func _girl_arrived() -> void:
+	$Girl.face_point(Vector3(0.5, 0, -2))
+	$Girl.talk_to($Friend)
+
+func _friend_arrived() -> void:
+	$Friend.face_point(Vector3(0.5, 0, -2))
+	$Friend.talk_to($Girl, true)
 
 func _leave() -> void:
 	Game.set_tension(18.0)

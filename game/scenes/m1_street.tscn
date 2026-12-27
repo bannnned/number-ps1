@@ -1,33 +1,41 @@
-[gd_scene load_steps=46 format=3]
+[gd_scene load_steps=85 format=3]
 
 [ext_resource type="Script" path="res://scenes/m1_flow.gd" id="1_flow"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="2_player"]
 [ext_resource type="Shader" path="res://shaders/psx_vertex.gdshader" id="3_psx"]
 [ext_resource type="Shader" path="res://shaders/dither_post.gdshader" id="4_post"]
+[ext_resource type="Script" path="res://scenes/npc.gd" id="5_npc"]
+[ext_resource type="PackedScene" path="res://assets/characters/guy.glb" id="6_guy"]
+[ext_resource type="PackedScene" path="res://assets/characters/girl.glb" id="7_girl"]
+[ext_resource type="PackedScene" path="res://assets/characters/npc.glb" id="8_npc"]
+[ext_resource type="PackedScene" path="res://assets/props/l1_trashbag.glb" id="9_bag"]
+[ext_resource type="PackedScene" path="res://assets/props/l1_can.glb" id="10_can"]
+[ext_resource type="PackedScene" path="res://assets/props/l1_bottle_dark.glb" id="11_bdark"]
+[ext_resource type="PackedScene" path="res://assets/props/l1_bottle_green.glb" id="12_bgreen"]
 
 [sub_resource type="ShaderMaterial" id="mat_ground"]
 shader = ExtResource("3_psx")
 shader_parameter/albedo_color = Color(0.18, 0.2, 0.17, 1)
 
 [sub_resource type="BoxMesh" id="mesh_ground"]
-size = Vector3(44, 0.2, 64)
+size = Vector3(48, 0.2, 88)
 
 [sub_resource type="BoxShape3D" id="shape_ground"]
-size = Vector3(44, 0.2, 64)
+size = Vector3(48, 0.2, 88)
 
 [sub_resource type="ShaderMaterial" id="mat_road"]
 shader = ExtResource("3_psx")
 shader_parameter/albedo_color = Color(0.16, 0.16, 0.17, 1)
 
 [sub_resource type="BoxMesh" id="mesh_road"]
-size = Vector3(7, 0.22, 60)
+size = Vector3(7, 0.22, 84)
 
 [sub_resource type="ShaderMaterial" id="mat_side"]
 shader = ExtResource("3_psx")
 shader_parameter/albedo_color = Color(0.3, 0.3, 0.28, 1)
 
 [sub_resource type="BoxMesh" id="mesh_side"]
-size = Vector3(2.4, 0.26, 60)
+size = Vector3(2.4, 0.26, 84)
 
 [sub_resource type="BoxMesh" id="mesh_path"]
 size = Vector3(10, 0.24, 4)
@@ -47,8 +55,15 @@ shader = ExtResource("3_psx")
 shader_parameter/albedo_color = Color(0.9, 0.85, 0.6, 1)
 shader_parameter/emission = 1.4
 
+[sub_resource type="ShaderMaterial" id="mat_window_dark"]
+shader = ExtResource("3_psx")
+shader_parameter/albedo_color = Color(0.1, 0.1, 0.12, 1)
+shader_parameter/emission = 0.0
+
 [sub_resource type="BoxMesh" id="mesh_window"]
-size = Vector3(0.2, 1.4, 1.2)[sub_resource type="ShaderMaterial" id="mat_shop"]
+size = Vector3(0.2, 1.4, 1.2)
+
+[sub_resource type="ShaderMaterial" id="mat_shop"]
 shader = ExtResource("3_psx")
 shader_parameter/albedo_color = Color(0.35, 0.3, 0.28, 1)
 
@@ -74,6 +89,16 @@ shader_parameter/emission = 0.9
 [sub_resource type="BoxMesh" id="mesh_sign2"]
 size = Vector3(0.9, 0.55, 0.08)
 
+[sub_resource type="ShaderMaterial" id="mat_door"]
+shader = ExtResource("3_psx")
+shader_parameter/albedo_color = Color(0.15, 0.13, 0.12, 1)
+
+[sub_resource type="QuadMesh" id="mesh_door"]
+size = Vector2(0.9, 2.1)
+
+[sub_resource type="BoxMesh" id="mesh_canopy"]
+size = Vector3(0.8, 0.1, 1.6)
+
 [sub_resource type="ShaderMaterial" id="mat_pole"]
 shader = ExtResource("3_psx")
 shader_parameter/albedo_color = Color(0.25, 0.25, 0.27, 1)
@@ -91,6 +116,9 @@ shader_parameter/albedo_color = Color(0.3, 0.24, 0.18, 1)
 [sub_resource type="BoxMesh" id="mesh_bench"]
 size = Vector3(1.8, 0.12, 0.45)
 
+[sub_resource type="BoxMesh" id="mesh_benchback"]
+size = Vector3(1.8, 0.35, 0.08)
+
 [sub_resource type="ShaderMaterial" id="mat_bin"]
 shader = ExtResource("3_psx")
 shader_parameter/albedo_color = Color(0.15, 0.3, 0.18, 1)
@@ -100,6 +128,12 @@ size = Vector3(1.6, 1.2, 0.9)
 
 [sub_resource type="BoxShape3D" id="shape_bin"]
 size = Vector3(1.6, 1.2, 0.9)
+
+[sub_resource type="BoxMesh" id="mesh_yardbin"]
+size = Vector3(1.2, 1.1, 0.8)
+
+[sub_resource type="BoxMesh" id="mesh_urn"]
+size = Vector3(0.4, 0.65, 0.4)
 
 [sub_resource type="ShaderMaterial" id="mat_fence"]
 shader = ExtResource("3_psx")
@@ -115,6 +149,14 @@ size = Vector3(10, 1.1, 0.08)
 shader = ExtResource("3_psx")
 shader_parameter/albedo_color = Color(0.28, 0.3, 0.34, 1)
 
+[sub_resource type="ShaderMaterial" id="mat_car2"]
+shader = ExtResource("3_psx")
+shader_parameter/albedo_color = Color(0.2, 0.24, 0.3, 1)
+
+[sub_resource type="ShaderMaterial" id="mat_car3"]
+shader = ExtResource("3_psx")
+shader_parameter/albedo_color = Color(0.35, 0.32, 0.26, 1)
+
 [sub_resource type="BoxMesh" id="mesh_carbody"]
 size = Vector3(1.8, 0.55, 4.2)
 
@@ -124,9 +166,6 @@ size = Vector3(1.8, 0.55, 4.2)
 [sub_resource type="BoxMesh" id="mesh_carroof"]
 size = Vector3(1.6, 0.5, 2.2)
 
-[sub_resource type="BoxShape3D" id="shape_carroof"]
-size = Vector3(1.6, 0.5, 2.2)
-
 [sub_resource type="ShaderMaterial" id="mat_carglass"]
 shader = ExtResource("3_psx")
 shader_parameter/albedo_color = Color(0.15, 0.2, 0.28, 1)
@@ -134,13 +173,100 @@ shader_parameter/albedo_color = Color(0.15, 0.2, 0.28, 1)
 [sub_resource type="ShaderMaterial" id="mat_lamp"]
 shader = ExtResource("3_psx")
 shader_parameter/albedo_color = Color(1, 0.9, 0.65, 1)
-shader_parameter/emission = 2
+shader_parameter/emission = 2.0
 
 [sub_resource type="BoxMesh" id="mesh_lamphead"]
 size = Vector3(0.5, 0.16, 0.25)
 
 [sub_resource type="BoxMesh" id="mesh_lamppole"]
 size = Vector3(0.14, 4.6, 0.14)
+
+[sub_resource type="BoxMesh" id="mesh_shelterpost"]
+size = Vector3(0.1, 2.6, 0.1)
+
+[sub_resource type="BoxMesh" id="mesh_shelterroof"]
+size = Vector3(2.2, 0.08, 2.4)
+
+[sub_resource type="ShaderMaterial" id="mat_schedule"]
+shader = ExtResource("3_psx")
+shader_parameter/albedo_color = Color(0.75, 0.85, 0.95, 1)
+shader_parameter/emission = 0.7
+
+[sub_resource type="QuadMesh" id="mesh_schedule"]
+size = Vector2(0.6, 0.8)
+
+[sub_resource type="ShaderMaterial" id="mat_frame"]
+shader = ExtResource("3_psx")
+shader_parameter/albedo_color = Color(0.15, 0.15, 0.16, 1)
+
+[sub_resource type="QuadMesh" id="mesh_scheduleframe"]
+size = Vector2(0.7, 0.9)
+
+[sub_resource type="ShaderMaterial" id="mat_vitrina"]
+shader = ExtResource("3_psx")
+shader_parameter/albedo_color = Color(1, 0.85, 0.6, 1)
+shader_parameter/emission = 1.0
+
+[sub_resource type="QuadMesh" id="mesh_vitrina"]
+size = Vector2(2.2, 1.3)
+
+[sub_resource type="ShaderMaterial" id="mat_dash"]
+shader = ExtResource("3_psx")
+shader_parameter/albedo_color = Color(0.5, 0.5, 0.5, 1)
+shader_parameter/emission = 0.15
+
+[sub_resource type="QuadMesh" id="mesh_dash"]
+size = Vector2(0.12, 2.0)
+
+[sub_resource type="ShaderMaterial" id="mat_puddle"]
+shader = ExtResource("3_psx")
+shader_parameter/albedo_color = Color(0.1, 0.11, 0.13, 1)
+shader_parameter/emission = 0.25
+
+[sub_resource type="QuadMesh" id="mesh_puddle"]
+size = Vector2(1.6, 1.0)
+
+[sub_resource type="QuadMesh" id="mesh_puddle2"]
+size = Vector2(1.2, 0.8)
+
+[sub_resource type="ShaderMaterial" id="mat_trunk"]
+shader = ExtResource("3_psx")
+shader_parameter/albedo_color = Color(0.16, 0.12, 0.09, 1)
+
+[sub_resource type="CylinderMesh" id="mesh_trunk"]
+top_radius = 0.14
+bottom_radius = 0.2
+height = 2.8
+
+[sub_resource type="ShaderMaterial" id="mat_crown"]
+shader = ExtResource("3_psx")
+shader_parameter/albedo_color = Color(0.08, 0.13, 0.08, 1)
+
+[sub_resource type="CylinderMesh" id="mesh_crown"]
+top_radius = 0.0
+bottom_radius = 1.6
+height = 2.8
+
+[sub_resource type="CylinderMesh" id="mesh_crown2"]
+top_radius = 0.0
+bottom_radius = 0.9
+height = 1.8
+
+[sub_resource type="ShaderMaterial" id="mat_crown_dark"]
+shader = ExtResource("3_psx")
+shader_parameter/albedo_color = Color(0.06, 0.1, 0.07, 1)
+
+[sub_resource type="ShaderMaterial" id="mat_bush"]
+shader = ExtResource("3_psx")
+shader_parameter/albedo_color = Color(0.1, 0.16, 0.1, 1)
+
+[sub_resource type="SphereMesh" id="mesh_bush"]
+radius = 0.45
+height = 0.7
+
+[sub_resource type="CapsuleShape3D" id="shape_npc"]
+radius = 0.27
+height = 1.6
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -167,26 +293,26 @@ environment = SubResource("env")
 [node name="Ground" type="StaticBody3D" parent="."]
 
 [node name="Shape" type="CollisionShape3D" parent="Ground"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 4)
 shape = SubResource("shape_ground")
 
 [node name="Mesh" type="MeshInstance3D" parent="Ground"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 4)
 mesh = SubResource("mesh_ground")
 material_override = SubResource("mat_ground")
 
 [node name="Road" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 4)
 mesh = SubResource("mesh_road")
 material_override = SubResource("mat_road")
 
 [node name="SideW" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.7, -0.02, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.7, -0.02, 4)
 mesh = SubResource("mesh_side")
 material_override = SubResource("mat_side")
 
 [node name="SideE" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7, -0.02, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7, -0.02, 4)
 mesh = SubResource("mesh_side")
 material_override = SubResource("mat_side")
 
@@ -195,114 +321,743 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, -0.03, 0)
 mesh = SubResource("mesh_path")
 material_override = SubResource("mat_side")
 
+[node name="FenceN" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="FenceN"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0.55, -2.2)
+shape = SubResource("shape_fence")
+
+[node name="Mesh" type="MeshInstance3D" parent="FenceN"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0.55, -2.2)
+mesh = SubResource("mesh_fence")
+material_override = SubResource("mat_fence")
+
+[node name="FenceS" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="FenceS"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0.55, 2.2)
+shape = SubResource("shape_fence")
+
+[node name="Mesh" type="MeshInstance3D" parent="FenceS"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0.55, 2.2)
+mesh = SubResource("mesh_fence")
+material_override = SubResource("mat_fence")
+
+[node name="Dash1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.07, -30)
+mesh = SubResource("mesh_dash")
+material_override = SubResource("mat_dash")
+
+[node name="Dash2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.07, -22)
+mesh = SubResource("mesh_dash")
+material_override = SubResource("mat_dash")
+
+[node name="Dash3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.07, -14)
+mesh = SubResource("mesh_dash")
+material_override = SubResource("mat_dash")
+
+[node name="Dash4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.07, -6)
+mesh = SubResource("mesh_dash")
+material_override = SubResource("mat_dash")
+
+[node name="Dash5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.07, 2)
+mesh = SubResource("mesh_dash")
+material_override = SubResource("mat_dash")
+
+[node name="Dash6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.07, 10)
+mesh = SubResource("mesh_dash")
+material_override = SubResource("mat_dash")
+
+[node name="Dash7" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.07, 18)
+mesh = SubResource("mesh_dash")
+material_override = SubResource("mat_dash")
+
+[node name="Dash8" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.07, 26)
+mesh = SubResource("mesh_dash")
+material_override = SubResource("mat_dash")
+
+[node name="Dash9" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.07, 34)
+mesh = SubResource("mesh_dash")
+material_override = SubResource("mat_dash")
+
+[node name="Dash10" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.07, 42)
+mesh = SubResource("mesh_dash")
+material_override = SubResource("mat_dash")
+
 [node name="HouseWA" type="StaticBody3D" parent="."]
 
 [node name="Shape" type="CollisionShape3D" parent="HouseWA"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 6, -8.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 6, -12)
 shape = SubResource("shape_house")
 
 [node name="Mesh" type="MeshInstance3D" parent="HouseWA"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 6, -8.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 6, -12)
 mesh = SubResource("mesh_house")
 material_override = SubResource("mat_house")
 
 [node name="HouseWB" type="StaticBody3D" parent="."]
 
 [node name="Shape" type="CollisionShape3D" parent="HouseWB"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 6, 8.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 6, 8)
 shape = SubResource("shape_house")
 
 [node name="Mesh" type="MeshInstance3D" parent="HouseWB"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 6, 8.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 6, 8)
+mesh = SubResource("mesh_house")
+material_override = SubResource("mat_house")
+
+[node name="HouseWC" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="HouseWC"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 6, 31)
+shape = SubResource("shape_house")
+
+[node name="Mesh" type="MeshInstance3D" parent="HouseWC"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 6, 31)
 mesh = SubResource("mesh_house")
 material_override = SubResource("mat_house")
 
 [node name="HouseEA" type="StaticBody3D" parent="."]
 
 [node name="Shape" type="CollisionShape3D" parent="HouseEA"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 6, -8.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 6, -12)
 shape = SubResource("shape_house")
 
 [node name="Mesh" type="MeshInstance3D" parent="HouseEA"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 6, -8.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 6, -12)
 mesh = SubResource("mesh_house")
 material_override = SubResource("mat_house")
 
 [node name="HouseEB" type="StaticBody3D" parent="."]
 
 [node name="Shape" type="CollisionShape3D" parent="HouseEB"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 6, 8.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 6, 8)
 shape = SubResource("shape_house")
 
 [node name="Mesh" type="MeshInstance3D" parent="HouseEB"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 6, 8.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 6, 8)
+mesh = SubResource("mesh_house")
+material_override = SubResource("mat_house")
+
+[node name="HouseEC" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="HouseEC"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 6, 31)
+shape = SubResource("shape_house")
+
+[node name="Mesh" type="MeshInstance3D" parent="HouseEC"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 6, 31)
 mesh = SubResource("mesh_house")
 material_override = SubResource("mat_house")
 
 [node name="WinWA1" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.9, 4.5, -12)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.05, 4.5, -16.75)
 mesh = SubResource("mesh_window")
 material_override = SubResource("mat_window")
 
 [node name="WinWA2" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.9, 4.5, -8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.05, 4.5, -14.85)
 mesh = SubResource("mesh_window")
 material_override = SubResource("mat_window")
 
 [node name="WinWA3" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.9, 4.5, -5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.05, 4.5, -12.95)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window_dark")
+
+[node name="WinWA4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.05, 4.5, -11.05)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinWA5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.05, 4.5, -9.15)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window_dark")
+
+[node name="WinWA6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.05, 4.5, -7.25)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinWA7" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.05, 8, -16.75)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinWA8" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.05, 8, -14.85)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window_dark")
+
+[node name="WinWA9" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.05, 8, -12.95)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinWA10" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.05, 8, -11.05)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinWA11" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.05, 8, -9.15)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window_dark")
+
+[node name="WinWA12" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.05, 8, -7.25)
 mesh = SubResource("mesh_window")
 material_override = SubResource("mat_window")
 
 [node name="WinWB1" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.9, 4.5, 6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.05, 4.5, 3.25)
 mesh = SubResource("mesh_window")
 material_override = SubResource("mat_window")
 
 [node name="WinWB2" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.9, 4.5, 10)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.05, 4.5, 5.15)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window_dark")
+
+[node name="WinWB3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.05, 4.5, 7.05)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinWB4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.05, 4.5, 8.95)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinWB5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.05, 4.5, 10.85)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinWB6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.05, 4.5, 12.75)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window_dark")
+
+[node name="WinWB7" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.05, 8, 3.25)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinWB8" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.05, 8, 5.15)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinWB9" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.05, 8, 7.05)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window_dark")
+
+[node name="WinWB10" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.05, 8, 8.95)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinWB11" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.05, 8, 10.85)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinWB12" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.05, 8, 12.75)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window_dark")
+
+[node name="WinWC1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.05, 4.5, 26.25)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window_dark")
+
+[node name="WinWC2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.05, 4.5, 28.15)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinWC3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.05, 4.5, 30.05)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinWC4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.05, 4.5, 31.95)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window_dark")
+
+[node name="WinWC5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.05, 4.5, 33.85)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinWC6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.05, 4.5, 35.75)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinWC7" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.05, 8, 26.25)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window_dark")
+
+[node name="WinWC8" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.05, 8, 28.15)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinWC9" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.05, 8, 30.05)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinWC10" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.05, 8, 31.95)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window_dark")
+
+[node name="WinWC11" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.05, 8, 33.85)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinWC12" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.05, 8, 35.75)
 mesh = SubResource("mesh_window")
 material_override = SubResource("mat_window")
 
 [node name="WinEA1" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.9, 4.5, -12)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.05, 4.5, -16.75)
 mesh = SubResource("mesh_window")
 material_override = SubResource("mat_window")
 
 [node name="WinEA2" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.9, 4.5, -8)
-mesh = SubResource("mesh_window")
-material_override = SubResource("mat_window")
-
-[node name="WinEB1" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.9, 4.5, 6)
-mesh = SubResource("mesh_window")
-material_override = SubResource("mat_window")
-
-[node name="WinEB2" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.9, 4.5, 10)
-mesh = SubResource("mesh_window")
-material_override = SubResource("mat_window")
-
-[node name="WinWA4" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.9, 8, -10)
-mesh = SubResource("mesh_window")
-material_override = SubResource("mat_window")
-
-[node name="WinWB3" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.9, 8, 8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.05, 4.5, -14.85)
 mesh = SubResource("mesh_window")
 material_override = SubResource("mat_window")
 
 [node name="WinEA3" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.9, 8, -5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.05, 4.5, -12.95)
 mesh = SubResource("mesh_window")
 material_override = SubResource("mat_window")
 
-[node name="WinEB3" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.9, 8, 9)
+[node name="WinEA4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.05, 4.5, -11.05)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window_dark")
+
+[node name="WinEA5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.05, 4.5, -9.15)
 mesh = SubResource("mesh_window")
 material_override = SubResource("mat_window")
+
+[node name="WinEA6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.05, 4.5, -7.25)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window_dark")
+
+[node name="WinEA7" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.05, 8, -16.75)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window_dark")
+
+[node name="WinEA8" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.05, 8, -14.85)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinEA9" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.05, 8, -12.95)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinEA10" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.05, 8, -11.05)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinEA11" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.05, 8, -9.15)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window_dark")
+
+[node name="WinEA12" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.05, 8, -7.25)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinEB1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.05, 4.5, 3.25)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinEB2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.05, 4.5, 5.15)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window_dark")
+
+[node name="WinEB3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.05, 4.5, 7.05)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinEB4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.05, 4.5, 8.95)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window_dark")
+
+[node name="WinEB5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.05, 4.5, 10.85)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window_dark")
+
+[node name="WinEB6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.05, 4.5, 12.75)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinEB7" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.05, 8, 3.25)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinEB8" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.05, 8, 5.15)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinEB9" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.05, 8, 7.05)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinEB10" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.05, 8, 8.95)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window_dark")
+
+[node name="WinEB11" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.05, 8, 10.85)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinEB12" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.05, 8, 12.75)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinEC1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.05, 4.5, 26.25)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window_dark")
+
+[node name="WinEC2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.05, 4.5, 28.15)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinEC3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.05, 4.5, 30.05)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window_dark")
+
+[node name="WinEC4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.05, 4.5, 31.95)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinEC5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.05, 4.5, 33.85)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinEC6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.05, 4.5, 35.75)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinEC7" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.05, 8, 26.25)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinEC8" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.05, 8, 28.15)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window_dark")
+
+[node name="WinEC9" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.05, 8, 30.05)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinEC10" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.05, 8, 31.95)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinEC11" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.05, 8, 33.85)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinEC12" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.05, 8, 35.75)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window_dark")
+
+[node name="WinWAB1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.05, 4.5, -16.75)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinWAB2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.05, 4.5, -14.85)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window_dark")
+
+[node name="WinWAB3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.05, 4.5, -12.95)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinWAB4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.05, 4.5, -11.05)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window_dark")
+
+[node name="WinWAB5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.05, 4.5, -9.15)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinWAB6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.05, 4.5, -7.25)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window_dark")
+
+[node name="WinWBB1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.05, 4.5, 3.25)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window_dark")
+
+[node name="WinWBB2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.05, 4.5, 5.15)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinWBB3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.05, 4.5, 7.05)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window_dark")
+
+[node name="WinWBB4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.05, 4.5, 8.95)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinWBB5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.05, 4.5, 10.85)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window_dark")
+
+[node name="WinWBB6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.05, 4.5, 12.75)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinWCB1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.05, 4.5, 26.25)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinWCB2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.05, 4.5, 28.15)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window_dark")
+
+[node name="WinWCB3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.05, 4.5, 30.05)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window_dark")
+
+[node name="WinWCB4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.05, 4.5, 31.95)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinWCB5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.05, 4.5, 33.85)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window_dark")
+
+[node name="WinWCB6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.05, 4.5, 35.75)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinEAB1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.05, 4.5, -16.75)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window_dark")
+
+[node name="WinEAB2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.05, 4.5, -14.85)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinEAB3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.05, 4.5, -12.95)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinEAB4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.05, 4.5, -11.05)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window_dark")
+
+[node name="WinEAB5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.05, 4.5, -9.15)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window_dark")
+
+[node name="WinEAB6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.05, 4.5, -7.25)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinEBB1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.05, 4.5, 3.25)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinEBB2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.05, 4.5, 5.15)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window_dark")
+
+[node name="WinEBB3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.05, 4.5, 7.05)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinEBB4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.05, 4.5, 8.95)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window_dark")
+
+[node name="WinEBB5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.05, 4.5, 10.85)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window_dark")
+
+[node name="WinEBB6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.05, 4.5, 12.75)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinECB1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.05, 4.5, 26.25)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window_dark")
+
+[node name="WinECB2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.05, 4.5, 28.15)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinECB3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.05, 4.5, 30.05)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window_dark")
+
+[node name="WinECB4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.05, 4.5, 31.95)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinECB5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.05, 4.5, 33.85)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinECB6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.05, 4.5, 35.75)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window_dark")
+
+[node name="DoorW1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -9.98, 1.05, -12)
+mesh = SubResource("mesh_door")
+material_override = SubResource("mat_door")
+
+[node name="CanopyW1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.6, 2.4, -12)
+mesh = SubResource("mesh_canopy")
+material_override = SubResource("mat_pole")
+
+[node name="DoorW2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -9.98, 1.05, 6)
+mesh = SubResource("mesh_door")
+material_override = SubResource("mat_door")
+
+[node name="CanopyW2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.6, 2.4, 6)
+mesh = SubResource("mesh_canopy")
+material_override = SubResource("mat_pole")
+
+[node name="DoorW3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -9.98, 1.05, 31)
+mesh = SubResource("mesh_door")
+material_override = SubResource("mat_door")
+
+[node name="CanopyW3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.6, 2.4, 31)
+mesh = SubResource("mesh_canopy")
+material_override = SubResource("mat_pole")
+
+[node name="DoorE1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 9.98, 1.05, -12)
+mesh = SubResource("mesh_door")
+material_override = SubResource("mat_door")
+
+[node name="CanopyE1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, 2.4, -12)
+mesh = SubResource("mesh_canopy")
+material_override = SubResource("mat_pole")
+
+[node name="DoorE2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 9.98, 1.05, 6)
+mesh = SubResource("mesh_door")
+material_override = SubResource("mat_door")
+
+[node name="CanopyE2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, 2.4, 6)
+mesh = SubResource("mesh_canopy")
+material_override = SubResource("mat_pole")
+
+[node name="DoorE3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 9.98, 1.05, 31)
+mesh = SubResource("mesh_door")
+material_override = SubResource("mat_door")
+
+[node name="CanopyE3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, 2.4, 31)
+mesh = SubResource("mesh_canopy")
+material_override = SubResource("mat_pole")
 
 [node name="Shop" type="StaticBody3D" parent="."]
 
@@ -319,6 +1074,21 @@ material_override = SubResource("mat_shop")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.9, 3.4, 21)
 mesh = SubResource("mesh_sign")
 material_override = SubResource("mat_sign")
+
+[node name="Vitrina" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -9.98, 1.5, 20)
+mesh = SubResource("mesh_vitrina")
+material_override = SubResource("mat_vitrina")
+
+[node name="ShopDoor" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -9.98, 1.05, 22.6)
+mesh = SubResource("mesh_door")
+material_override = SubResource("mat_door")
+
+[node name="ShopSign2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.9, 2.6, 22.2)
+mesh = SubResource("mesh_sign2")
+material_override = SubResource("mat_sign2")
 
 [node name="StopPole" type="StaticBody3D" parent="."]
 
@@ -340,6 +1110,41 @@ material_override = SubResource("mat_sign2")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.5, 16.2)
 mesh = SubResource("mesh_bench")
 material_override = SubResource("mat_bench")
+
+[node name="BenchBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.75, 15.93)
+mesh = SubResource("mesh_benchback")
+material_override = SubResource("mat_bench")
+
+[node name="ShelterPost1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 1.3, 15.4)
+mesh = SubResource("mesh_shelterpost")
+material_override = SubResource("mat_pole")
+
+[node name="ShelterPost2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 1.3, 17.4)
+mesh = SubResource("mesh_shelterpost")
+material_override = SubResource("mat_pole")
+
+[node name="ShelterRoof" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 2.65, 16.4)
+mesh = SubResource("mesh_shelterroof")
+material_override = SubResource("mat_pole")
+
+[node name="Schedule" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.2, 2.0, 15.25)
+mesh = SubResource("mesh_schedule")
+material_override = SubResource("mat_schedule")
+
+[node name="ScheduleFrame" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.2, 2.0, 15.27)
+mesh = SubResource("mesh_scheduleframe")
+material_override = SubResource("mat_frame")
+
+[node name="Urn" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9, 0.33, 17.6)
+mesh = SubResource("mesh_urn")
+material_override = SubResource("mat_bin")
 
 [node name="Bin1" type="StaticBody3D" parent="."]
 
@@ -363,27 +1168,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.3, 0.6, 7.6)
 mesh = SubResource("mesh_bin")
 material_override = SubResource("mat_bin")
 
-[node name="FenceN" type="StaticBody3D" parent="."]
+[node name="YardBin1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 0.6, -1.7)
+mesh = SubResource("mesh_yardbin")
+material_override = SubResource("mat_bin")
 
-[node name="Shape" type="CollisionShape3D" parent="FenceN"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0.55, -2.2)
-shape = SubResource("shape_fence")
-
-[node name="Mesh" type="MeshInstance3D" parent="FenceN"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0.55, -2.2)
-mesh = SubResource("mesh_fence")
-material_override = SubResource("mat_fence")
-
-[node name="FenceS" type="StaticBody3D" parent="."]
-
-[node name="Shape" type="CollisionShape3D" parent="FenceS"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0.55, 2.2)
-shape = SubResource("shape_fence")
-
-[node name="Mesh" type="MeshInstance3D" parent="FenceS"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0.55, 2.2)
-mesh = SubResource("mesh_fence")
-material_override = SubResource("mat_fence")
+[node name="YardBin2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.4, 0.6, -1.9)
+mesh = SubResource("mesh_yardbin")
+material_override = SubResource("mat_bin")
 
 [node name="Car1" type="StaticBody3D" parent="."]
 
@@ -417,6 +1210,74 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0.8, 3.6)
 mesh = SubResource("mesh_carroof")
 material_override = SubResource("mat_carglass")
 
+[node name="Car3" type="StaticBody3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2.7, 0, -7.5)
+
+[node name="Shape" type="CollisionShape3D" parent="Car3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
+shape = SubResource("shape_carbody")
+
+[node name="Body" type="MeshInstance3D" parent="Car3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
+mesh = SubResource("mesh_carbody")
+material_override = SubResource("mat_car2")
+
+[node name="Roof" type="MeshInstance3D" parent="Car3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -0.4)
+mesh = SubResource("mesh_carroof")
+material_override = SubResource("mat_carglass")
+
+[node name="Car4" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 0, -18)
+
+[node name="Shape" type="CollisionShape3D" parent="Car4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
+shape = SubResource("shape_carbody")
+
+[node name="Body" type="MeshInstance3D" parent="Car4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
+mesh = SubResource("mesh_carbody")
+material_override = SubResource("mat_car3")
+
+[node name="Roof" type="MeshInstance3D" parent="Car4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -0.4)
+mesh = SubResource("mesh_carroof")
+material_override = SubResource("mat_carglass")
+
+[node name="Car5" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7, 0, 18)
+
+[node name="Shape" type="CollisionShape3D" parent="Car5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
+shape = SubResource("shape_carbody")
+
+[node name="Body" type="MeshInstance3D" parent="Car5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
+mesh = SubResource("mesh_carbody")
+material_override = SubResource("mat_car")
+
+[node name="Roof" type="MeshInstance3D" parent="Car5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -0.4)
+mesh = SubResource("mesh_carroof")
+material_override = SubResource("mat_carglass")
+
+[node name="Car6" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 0, 30)
+
+[node name="Shape" type="CollisionShape3D" parent="Car6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
+shape = SubResource("shape_carbody")
+
+[node name="Body" type="MeshInstance3D" parent="Car6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
+mesh = SubResource("mesh_carbody")
+material_override = SubResource("mat_car3")
+
+[node name="Roof" type="MeshInstance3D" parent="Car6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -0.4)
+mesh = SubResource("mesh_carroof")
+material_override = SubResource("mat_carglass")
+
 [node name="Lamp1" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 2.3, -8)
 mesh = SubResource("mesh_lamppole")
@@ -447,6 +1308,46 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.9, 4.7, 0)
 mesh = SubResource("mesh_lamphead")
 material_override = SubResource("mat_lamp")
 
+[node name="Lamp4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.9, 2.3, -24)
+mesh = SubResource("mesh_lamppole")
+material_override = SubResource("mat_pole")
+
+[node name="Lamp4Head" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.9, 4.7, -24)
+mesh = SubResource("mesh_lamphead")
+material_override = SubResource("mat_lamp")
+
+[node name="Lamp5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.9, 2.3, 20)
+mesh = SubResource("mesh_lamppole")
+material_override = SubResource("mat_pole")
+
+[node name="Lamp5Head" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.9, 4.7, 20)
+mesh = SubResource("mesh_lamphead")
+material_override = SubResource("mat_lamp")
+
+[node name="Lamp6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9, 2.3, 28)
+mesh = SubResource("mesh_lamppole")
+material_override = SubResource("mat_pole")
+
+[node name="Lamp6Head" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9, 4.7, 28)
+mesh = SubResource("mesh_lamphead")
+material_override = SubResource("mat_lamp")
+
+[node name="Lamp7" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9, 2.3, -24)
+mesh = SubResource("mesh_lamppole")
+material_override = SubResource("mat_pole")
+
+[node name="Lamp7Head" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9, 4.7, -24)
+mesh = SubResource("mesh_lamphead")
+material_override = SubResource("mat_lamp")
+
 [node name="LampLight1" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9, 4.4, -8)
 light_color = Color(1, 0.72, 0.45, 1)
@@ -468,6 +1369,83 @@ light_energy = 0.9
 omni_range = 9
 shadow_enabled = false
 
+[node name="LampLight4" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.9, 4.4, -24)
+light_color = Color(1, 0.72, 0.45, 1)
+light_energy = 0.9
+omni_range = 9
+shadow_enabled = false
+
+[node name="LampLight5" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.9, 4.4, 20)
+light_color = Color(1, 0.72, 0.45, 1)
+light_energy = 0.9
+omni_range = 9
+shadow_enabled = true
+
+[node name="LampLight6" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9, 4.4, 28)
+light_color = Color(1, 0.72, 0.45, 1)
+light_energy = 0.9
+omni_range = 9
+shadow_enabled = false
+
+[node name="LampLight7" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9, 4.4, -24)
+light_color = Color(1, 0.72, 0.45, 1)
+light_energy = 0.9
+omni_range = 9
+shadow_enabled = true
+
+[node name="PorchLightW1" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 2.3, -12)
+light_color = Color(0.85, 0.9, 1, 1)
+light_energy = 0.5
+omni_range = 4
+shadow_enabled = false
+
+[node name="PorchLightW2" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 2.3, 6)
+light_color = Color(0.85, 0.9, 1, 1)
+light_energy = 0.5
+omni_range = 4
+shadow_enabled = false
+
+[node name="PorchLightW3" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 2.3, 31)
+light_color = Color(0.85, 0.9, 1, 1)
+light_energy = 0.5
+omni_range = 4
+shadow_enabled = false
+
+[node name="PorchLightE1" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 2.3, -12)
+light_color = Color(0.85, 0.9, 1, 1)
+light_energy = 0.5
+omni_range = 4
+shadow_enabled = false
+
+[node name="PorchLightE2" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 2.3, 6)
+light_color = Color(0.85, 0.9, 1, 1)
+light_energy = 0.5
+omni_range = 4
+shadow_enabled = false
+
+[node name="PorchLightE3" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 2.3, 31)
+light_color = Color(0.85, 0.9, 1, 1)
+light_energy = 0.5
+omni_range = 4
+shadow_enabled = false
+
+[node name="ShopLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.2, 1.6, 20.5)
+light_color = Color(1, 0.8, 0.55, 1)
+light_energy = 0.8
+omni_range = 5
+shadow_enabled = false
+
 [node name="LightStop" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 4, 15)
 light_color = Color(1, 0.9, 0.75, 1)
@@ -482,8 +1460,554 @@ light_energy = 0.5
 omni_range = 10
 shadow_enabled = false
 
+[node name="Puddle1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 3.6, 0.07, -8)
+mesh = SubResource("mesh_puddle")
+material_override = SubResource("mat_puddle")
+
+[node name="Puddle2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 3.6, 0.07, 10)
+mesh = SubResource("mesh_puddle")
+material_override = SubResource("mat_puddle")
+
+[node name="Puddle3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -3.6, 0.07, 0)
+mesh = SubResource("mesh_puddle")
+material_override = SubResource("mat_puddle")
+
+[node name="Puddle4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -3.6, 0.07, -24)
+mesh = SubResource("mesh_puddle")
+material_override = SubResource("mat_puddle")
+
+[node name="Puddle5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -3.6, 0.07, 20)
+mesh = SubResource("mesh_puddle")
+material_override = SubResource("mat_puddle")
+
+[node name="Puddle6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 3.6, 0.07, 28)
+mesh = SubResource("mesh_puddle")
+material_override = SubResource("mat_puddle")
+
+[node name="Puddle7" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 3.6, 0.07, -24)
+mesh = SubResource("mesh_puddle")
+material_override = SubResource("mat_puddle")
+
+[node name="Puddle8" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -13, 0.1, 0.8)
+mesh = SubResource("mesh_puddle2")
+material_override = SubResource("mat_puddle")
+
+[node name="Puddle9" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -10.5, 0.1, -0.6)
+mesh = SubResource("mesh_puddle2")
+material_override = SubResource("mat_puddle")
+
+[node name="Tree1" type="Node3D" parent="."]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, -20, 0, -30)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="Tree1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_crown")
+
+[node name="Crown2" type="MeshInstance3D" parent="Tree1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
+mesh = SubResource("mesh_crown2")
+material_override = SubResource("mat_crown")
+
+[node name="Tree2" type="Node3D" parent="."]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, -8, 0, -34)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="Tree2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_crown")
+
+[node name="Crown2" type="MeshInstance3D" parent="Tree2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
+mesh = SubResource("mesh_crown2")
+material_override = SubResource("mat_crown")
+
+[node name="Tree3" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -35)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="Tree3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_crown")
+
+[node name="Crown2" type="MeshInstance3D" parent="Tree3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
+mesh = SubResource("mesh_crown2")
+material_override = SubResource("mat_crown")
+
+[node name="Tree4" type="Node3D" parent="."]
+transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, 18, 0, -32)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="Tree4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_crown")
+
+[node name="Crown2" type="MeshInstance3D" parent="Tree4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
+mesh = SubResource("mesh_crown2")
+material_override = SubResource("mat_crown")
+
+[node name="Tree5" type="Node3D" parent="."]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 22, 0, -10)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="Tree5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_crown")
+
+[node name="Crown2" type="MeshInstance3D" parent="Tree5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
+mesh = SubResource("mesh_crown2")
+material_override = SubResource("mat_crown")
+
+[node name="Tree6" type="Node3D" parent="."]
+transform = Transform3D(0.95, 0, 0, 0, 0.95, 0, 0, 0, 0.95, 22, 0, 18)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="Tree6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_crown")
+
+[node name="Crown2" type="MeshInstance3D" parent="Tree6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
+mesh = SubResource("mesh_crown2")
+material_override = SubResource("mat_crown")
+
+[node name="Tree7" type="Node3D" parent="."]
+transform = Transform3D(1.05, 0, 0, 0, 1.05, 0, 0, 0, 1.05, 20, 0, 40)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="Tree7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_crown")
+
+[node name="Crown2" type="MeshInstance3D" parent="Tree7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
+mesh = SubResource("mesh_crown2")
+material_override = SubResource("mat_crown")
+
+[node name="Tree8" type="Node3D" parent="."]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, -20, 0, 42)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree8"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="Tree8"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_crown")
+
+[node name="Crown2" type="MeshInstance3D" parent="Tree8"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
+mesh = SubResource("mesh_crown2")
+material_override = SubResource("mat_crown")
+
+[node name="Tree9" type="Node3D" parent="."]
+transform = Transform3D(1.12, 0, 0, 0, 1.12, 0, 0, 0, 1.12, -22, 0, 26)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree9"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="Tree9"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_crown")
+
+[node name="Crown2" type="MeshInstance3D" parent="Tree9"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
+mesh = SubResource("mesh_crown2")
+material_override = SubResource("mat_crown")
+
+[node name="TreeN1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 0, -37.5)
+
+[node name="Trunk" type="MeshInstance3D" parent="TreeN1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="TreeN1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_crown_dark")
+
+[node name="Crown2" type="MeshInstance3D" parent="TreeN1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
+mesh = SubResource("mesh_crown2")
+material_override = SubResource("mat_crown_dark")
+
+[node name="TreeN2" type="Node3D" parent="."]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, -15, 0, -38.4)
+
+[node name="Trunk" type="MeshInstance3D" parent="TreeN2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="TreeN2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_crown_dark")
+
+[node name="Crown2" type="MeshInstance3D" parent="TreeN2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
+mesh = SubResource("mesh_crown2")
+material_override = SubResource("mat_crown_dark")
+
+[node name="TreeN3" type="Node3D" parent="."]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, -9, 0, -37.8)
+
+[node name="Trunk" type="MeshInstance3D" parent="TreeN3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="TreeN3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_crown_dark")
+
+[node name="Crown2" type="MeshInstance3D" parent="TreeN3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
+mesh = SubResource("mesh_crown2")
+material_override = SubResource("mat_crown_dark")
+
+[node name="TreeN4" type="Node3D" parent="."]
+transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, -3, 0, -38.2)
+
+[node name="Trunk" type="MeshInstance3D" parent="TreeN4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="TreeN4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_crown_dark")
+
+[node name="Crown2" type="MeshInstance3D" parent="TreeN4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
+mesh = SubResource("mesh_crown2")
+material_override = SubResource("mat_crown_dark")
+
+[node name="TreeN5" type="Node3D" parent="."]
+transform = Transform3D(1.05, 0, 0, 0, 1.05, 0, 0, 0, 1.05, 3, 0, -37.6)
+
+[node name="Trunk" type="MeshInstance3D" parent="TreeN5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="TreeN5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_crown_dark")
+
+[node name="Crown2" type="MeshInstance3D" parent="TreeN5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
+mesh = SubResource("mesh_crown2")
+material_override = SubResource("mat_crown_dark")
+
+[node name="TreeN6" type="Node3D" parent="."]
+transform = Transform3D(0.95, 0, 0, 0, 0.95, 0, 0, 0, 0.95, 9, 0, -38.5)
+
+[node name="Trunk" type="MeshInstance3D" parent="TreeN6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="TreeN6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_crown_dark")
+
+[node name="Crown2" type="MeshInstance3D" parent="TreeN6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
+mesh = SubResource("mesh_crown2")
+material_override = SubResource("mat_crown_dark")
+
+[node name="TreeN7" type="Node3D" parent="."]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 15, 0, -37.9)
+
+[node name="Trunk" type="MeshInstance3D" parent="TreeN7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="TreeN7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_crown_dark")
+
+[node name="Crown2" type="MeshInstance3D" parent="TreeN7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
+mesh = SubResource("mesh_crown2")
+material_override = SubResource("mat_crown_dark")
+
+[node name="TreeN8" type="Node3D" parent="."]
+transform = Transform3D(0.88, 0, 0, 0, 0.88, 0, 0, 0, 0.88, 21, 0, -38.3)
+
+[node name="Trunk" type="MeshInstance3D" parent="TreeN8"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="TreeN8"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_crown_dark")
+
+[node name="Crown2" type="MeshInstance3D" parent="TreeN8"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
+mesh = SubResource("mesh_crown2")
+material_override = SubResource("mat_crown_dark")
+
+[node name="Bush1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.35, -2.7)
+mesh = SubResource("mesh_bush")
+material_override = SubResource("mat_bush")
+
+[node name="Bush2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.35, -2.7)
+mesh = SubResource("mesh_bush")
+material_override = SubResource("mat_bush")
+
+[node name="Bush3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0.35, -2.7)
+mesh = SubResource("mesh_bush")
+material_override = SubResource("mat_bush")
+
+[node name="Bush4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0.35, -2.7)
+mesh = SubResource("mesh_bush")
+material_override = SubResource("mat_bush")
+
+[node name="Bush5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.35, 1.7)
+mesh = SubResource("mesh_bush")
+material_override = SubResource("mat_bush")
+
+[node name="Bush6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.35, 1.7)
+mesh = SubResource("mesh_bush")
+material_override = SubResource("mat_bush")
+
+[node name="Bush7" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0.35, 1.7)
+mesh = SubResource("mesh_bush")
+material_override = SubResource("mat_bush")
+
+[node name="Bush8" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0.35, 1.7)
+mesh = SubResource("mesh_bush")
+material_override = SubResource("mat_bush")
+
+[node name="Bush9" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.4, 0.35, 6.9)
+mesh = SubResource("mesh_bush")
+material_override = SubResource("mat_bush")
+
+[node name="Bush10" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.4, 0.35, 9.1)
+mesh = SubResource("mesh_bush")
+material_override = SubResource("mat_bush")
+
+[node name="Bush11" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.4, 0.35, 6.9)
+mesh = SubResource("mesh_bush")
+material_override = SubResource("mat_bush")
+
+[node name="Bush12" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.4, 0.35, 9.1)
+mesh = SubResource("mesh_bush")
+material_override = SubResource("mat_bush")
+
+[node name="Bush13" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.6, 0.35, 18.4)
+mesh = SubResource("mesh_bush")
+material_override = SubResource("mat_bush")
+
+[node name="Bush14" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.6, 0.35, 23.6)
+mesh = SubResource("mesh_bush")
+material_override = SubResource("mat_bush")
+
+[node name="PropBag1" parent="." instance=ExtResource("9_bag")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.2, 0, -1.2)
+
+[node name="PropBag2" parent="." instance=ExtResource("9_bag")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.0, 0, 8.3)
+
+[node name="PropBag3" parent="." instance=ExtResource("9_bag")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.6, 0, -11.9)
+
+[node name="PropCan1" parent="." instance=ExtResource("10_can")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, 1.8)
+
+[node name="PropCan2" parent="." instance=ExtResource("10_can")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 0, 12.3)
+
+[node name="PropCan3" parent="." instance=ExtResource("10_can")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, 0, 1.2)
+
+[node name="PropCan4" parent="." instance=ExtResource("10_can")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8, 0, -3.4)
+
+[node name="PropBottleD1" parent="." instance=ExtResource("11_bdark")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -0.8)
+
+[node name="PropBottleD2" parent="." instance=ExtResource("11_bdark")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 0, 17.5)
+
+[node name="PropBottleG1" parent="." instance=ExtResource("12_bgreen")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.8, 0, 0.9)
+
+[node name="PropBottleG2" parent="." instance=ExtResource("12_bgreen")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 0, -14)
+
+[node name="Figure" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.9)
+script = ExtResource("5_npc")
+variant = "npc"
+mode = "idle"
+energy = 0.0
+interactive = false
+
+[node name="Visual" type="Node3D" parent="Figure"]
+
+[node name="Model" parent="Figure/Visual" instance=ExtResource("8_npc")]
+
+[node name="Collision" type="CollisionShape3D" parent="Figure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.775, 0)
+shape = SubResource("shape_npc")
+
+[node name="Trio1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0, 6.5)
+script = ExtResource("5_npc")
+variant = "guy"
+mode = "idle"
+interactive = false
+
+[node name="Visual" type="Node3D" parent="Trio1"]
+
+[node name="Model" parent="Trio1/Visual" instance=ExtResource("6_guy")]
+
+[node name="Collision" type="CollisionShape3D" parent="Trio1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.775, 0)
+shape = SubResource("shape_npc")
+
+[node name="Trio2" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0, 7.2)
+script = ExtResource("5_npc")
+variant = "girl"
+mode = "idle"
+interactive = false
+
+[node name="Visual" type="Node3D" parent="Trio2"]
+
+[node name="Model" parent="Trio2/Visual" instance=ExtResource("7_girl")]
+
+[node name="Collision" type="CollisionShape3D" parent="Trio2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.775, 0)
+shape = SubResource("shape_npc")
+
+[node name="Trio3" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0, 5.8)
+script = ExtResource("5_npc")
+variant = "npc"
+mode = "idle"
+interactive = false
+
+[node name="Visual" type="Node3D" parent="Trio3"]
+
+[node name="Model" parent="Trio3/Visual" instance=ExtResource("8_npc")]
+
+[node name="Collision" type="CollisionShape3D" parent="Trio3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.775, 0)
+shape = SubResource("shape_npc")
+
+[node name="Smoker" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -9.4, 0, 6.2)
+script = ExtResource("5_npc")
+variant = "guy"
+mode = "lean"
+lean_side = -1.0
+interactive = false
+
+[node name="Visual" type="Node3D" parent="Smoker"]
+
+[node name="Model" parent="Smoker/Visual" instance=ExtResource("6_guy")]
+
+[node name="Collision" type="CollisionShape3D" parent="Smoker"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.775, 0)
+shape = SubResource("shape_npc")
+
+[node name="FarWalker" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7, 0, 26)
+script = ExtResource("5_npc")
+variant = "npc"
+mode = "idle"
+interactive = false
+
+[node name="Visual" type="Node3D" parent="FarWalker"]
+
+[node name="Model" parent="FarWalker/Visual" instance=ExtResource("8_npc")]
+
+[node name="Collision" type="CollisionShape3D" parent="FarWalker"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.775, 0)
+shape = SubResource("shape_npc")
+
 [node name="Player" parent="." instance=ExtResource("2_player")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.05, 3.8)
 
 [node name="PostLayer" type="CanvasLayer" parent="."]
 layer = 10

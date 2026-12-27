@@ -8,6 +8,8 @@ var prompt_text := "говорить"
 var on_interact: Callable = Callable()
 ## Мебель-интерactebles не анимируются.
 var sway := true
+## Фоновые фигуры улицы: не интерактивны (нет подсказки E).
+@export var interactive := true
 ## Вариант GLB-модели: guy / girl / friend / npc.
 @export var variant := "guy"
 ## Поведение: "party", "idle", "talk", "drink", "lean".
@@ -71,7 +73,8 @@ var _walk_speed := 1.6
 var _arrived_callback: Callable = Callable()
 
 func _ready() -> void:
-	add_to_group("interactable")
+	if interactive:
+		add_to_group("interactable")
 	_phase = randf() * TAU
 	_mesh = get_child(0) if get_child_count() > 0 else null
 	if _mesh != null:

@@ -13,6 +13,9 @@ func _ready() -> void:
 	AudioDirector.set_layer_bulk({"fridge": 0.3, "vent": 0.2})
 	$Bed.on_interact = _sleep
 	$Door.on_interact = _door
+	$Locks.on_interact = _locks
+	$Fridge.on_interact = _fridge
+	$CamSlot.on_interact = _cam
 	Game.set_tension(25.0)
 	Dialog.set_objective("Ложись спать")
 	if not TestHarness.test_mode:
@@ -76,6 +79,31 @@ func _door() -> void:
 	await Dialog.say("", "Не открывается. Только сейчас — не открывается.")
 	Dialog.end()
 
+func _locks() -> void:
+	if Dialog.active or finale_active:
+		return
+	await Dialog.say("", "Оборот. Ещё оборот. Цепочка.")
+	Dialog.end()
+
+func _fridge() -> void:
+	if Dialog.active or finale_active:
+		return
+	await Dialog.say("", "Пельмени. Три раза за неделю.")
+	Dialog.end()
+	AudioDirector.set_layer("fridge", 0.5)
+	await _wait(10.0)
+	if not finale_active:
+		AudioDirector.set_layer("fridge", 0.3)
+
+func _cam() -> void:
+	if Dialog.active:
+		return
+	if finale_active:
+		await Dialog.say("", "Красный диод. Он не мигает.")
+	else:
+		await Dialog.say("", "Камера над шкафом. Раньше я её не замечал.")
+	Dialog.end()
+
 func _auto_flow() -> void:
 	await _wait(1.0)
 	if not finale_active:
@@ -86,6 +114,10 @@ func _begin_finale() -> void:
 		return
 	finale_active = true
 	TestHarness.log_event("finale_begin", {})
+	if has_node("CamSlot"):
+		# M4: камера проявляется в кадре.
+		$CamSlot/Model.visible = true
+		$CamSlot/Led.visible = true
 	# Фото собственной спины — рендер из мира за спиной игрока.
 	var player: Node3D = get_tree().get_first_node_in_group("player")
 	var back: Vector3 = player.basis.z

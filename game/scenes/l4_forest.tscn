@@ -1,0 +1,1867 @@
+[gd_scene load_steps=30 format=3]
+
+[ext_resource type="Script" path="res://scenes/l4_forest.gd" id="1_flow"]
+[ext_resource type="Shader" path="res://shaders/psx_vertex.gdshader" id="2_psx"]
+[ext_resource type="Shader" path="res://shaders/dither_post.gdshader" id="3_post"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="4_player"]
+[ext_resource type="PackedScene" path="res://assets/props/l1_trashbag.glb" id="5_bag"]
+[ext_resource type="PackedScene" path="res://assets/props/l1_can.glb" id="6_can"]
+[ext_resource type="PackedScene" path="res://assets/props/l1_bottle_dark.glb" id="7_bdark"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.01, 0.015, 0.015, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.12, 0.14, 0.12, 1)
+ambient_light_energy = 0.4
+fog_enabled = true
+fog_light_color = Color(0.06, 0.08, 0.07, 1)
+fog_density = 0.09
+
+[sub_resource type="ShaderMaterial" id="post_mat"]
+shader = ExtResource("3_post")
+shader_parameter/color_levels = 6.0
+shader_parameter/scanline_strength = 0.35
+shader_parameter/vignette_strength = 0.45
+
+[sub_resource type="ShaderMaterial" id="mat_ground"]
+shader = ExtResource("2_psx")
+shader_parameter/albedo_color = Color(0.1, 0.11, 0.09, 1)
+
+[sub_resource type="BoxMesh" id="mesh_ground"]
+size = Vector3(36, 0.2, 44)
+
+[sub_resource type="BoxShape3D" id="shape_ground"]
+size = Vector3(36, 0.2, 44)
+
+[sub_resource type="ShaderMaterial" id="mat_path"]
+shader = ExtResource("2_psx")
+shader_parameter/albedo_color = Color(0.16, 0.15, 0.13, 1)
+
+[sub_resource type="BoxMesh" id="mesh_path1"]
+size = Vector3(1.6, 0.24, 10)
+
+[sub_resource type="BoxMesh" id="mesh_path2"]
+size = Vector3(1.6, 0.24, 8)
+
+[sub_resource type="BoxMesh" id="mesh_path3"]
+size = Vector3(1.6, 0.24, 10)
+
+[sub_resource type="ShaderMaterial" id="mat_trunk"]
+shader = ExtResource("2_psx")
+shader_parameter/albedo_color = Color(0.14, 0.11, 0.08, 1)
+
+[sub_resource type="CylinderMesh" id="mesh_trunk"]
+top_radius = 0.14
+bottom_radius = 0.2
+height = 2.8
+
+[sub_resource type="ShaderMaterial" id="mat_foliage"]
+shader = ExtResource("2_psx")
+shader_parameter/albedo_color = Color(0.05, 0.09, 0.06, 1)
+
+[sub_resource type="CylinderMesh" id="mesh_cone1"]
+top_radius = 0.0
+bottom_radius = 1.1
+height = 2.6
+
+[sub_resource type="CylinderMesh" id="mesh_cone2"]
+top_radius = 0.0
+bottom_radius = 0.8
+height = 1.8
+
+[sub_resource type="ShaderMaterial" id="mat_bare"]
+shader = ExtResource("2_psx")
+shader_parameter/albedo_color = Color(0.07, 0.1, 0.06, 1)
+
+[sub_resource type="SphereMesh" id="mesh_crown"]
+radius = 0.7
+height = 1.4
+
+[sub_resource type="ShaderMaterial" id="mat_bump"]
+shader = ExtResource("2_psx")
+shader_parameter/albedo_color = Color(0.07, 0.06, 0.05, 1)
+
+[sub_resource type="BoxMesh" id="mesh_bump"]
+size = Vector3(1.7, 0.28, 0.55)
+
+[sub_resource type="ShaderMaterial" id="mat_window"]
+shader = ExtResource("2_psx")
+shader_parameter/albedo_color = Color(0.9, 0.85, 0.6, 1)
+shader_parameter/emission = 1.2
+
+[sub_resource type="QuadMesh" id="mesh_window"]
+size = Vector2(0.5, 0.4)
+
+[sub_resource type="BoxShape3D" id="shape_border_ns"]
+size = Vector3(38, 3, 1)
+
+[sub_resource type="BoxShape3D" id="shape_border_we"]
+size = Vector3(1, 3, 46)
+
+[node name="L4Forest" type="Node3D"]
+script = ExtResource("1_flow")
+
+[node name="Env" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Moon" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.939693, -0.196175, 0.280167, 0, 0.819152, 0.573576, -0.34202, -0.538986, 0.769751, 0, 50, 0)
+light_color = Color(0.45, 0.55, 0.65, 1)
+light_energy = 0.18
+shadow_enabled = false
+
+[node name="RoadLamp" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, -20.5)
+light_color = Color(1, 0.72, 0.45, 1)
+light_energy = 0.5
+omni_range = 6.0
+
+[node name="WindowGlow1" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 4, -18.5)
+light_color = Color(0.9, 0.85, 0.6, 1)
+light_energy = 0.25
+omni_range = 6.0
+
+[node name="WindowGlow2" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 4.5, -19)
+light_color = Color(0.9, 0.85, 0.6, 1)
+light_energy = 0.25
+omni_range = 6.0
+
+[node name="Ground" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+shape = SubResource("shape_ground")
+
+[node name="Mesh" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+mesh = SubResource("mesh_ground")
+material_override = SubResource("mat_ground")
+
+[node name="BorderN" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="BorderN"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -22.5)
+shape = SubResource("shape_border_ns")
+
+[node name="BorderS" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="BorderS"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 22.5)
+shape = SubResource("shape_border_ns")
+
+[node name="BorderW" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="BorderW"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.5, 1.5, 0)
+shape = SubResource("shape_border_we")
+
+[node name="BorderE" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="BorderE"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, 1.5, 0)
+shape = SubResource("shape_border_we")
+
+[node name="PathSeg1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, -13)
+mesh = SubResource("mesh_path1")
+material_override = SubResource("mat_path")
+
+[node name="PathSeg2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, -0.02, -4)
+mesh = SubResource("mesh_path2")
+material_override = SubResource("mat_path")
+
+[node name="PathSeg3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, -0.02, 5)
+mesh = SubResource("mesh_path3")
+material_override = SubResource("mat_path")
+
+[node name="Bump" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.984808, 0, 0.173648, 0, 1, 0, -0.173648, 0, 0.984808, 0.8, 0.14, -1.2)
+mesh = SubResource("mesh_bump")
+material_override = SubResource("mat_bump")
+
+[node name="Window1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 5.5, -19)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="Window2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 6, -20)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="Tree001" type="Node3D" parent="."]
+transform = Transform3D(1.023, 0, 0, 0, 1.023, 0, 0, 0, 1.023, -16.202, 0, -20.167)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree001"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="Tree001"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="Tree001"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="Tree002" type="Node3D" parent="."]
+transform = Transform3D(1.034, 0, 0, 0, 1.034, 0, 0, 0, 1.034, -9.549, 0, -19.587)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree002"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="Tree002"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="Tree002"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="Tree003" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.32, 0, -19.763)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree003"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="Tree003"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="Tree003"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="Tree004" type="Node3D" parent="."]
+transform = Transform3D(1.082, 0, 0, 0, 1.082, 0, 0, 0, 1.082, 12.134, 0, -20.336)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree004"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="Tree004"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="Tree004"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="Tree005" type="Node3D" parent="."]
+transform = Transform3D(0.993, 0, 0, 0, 0.993, 0, 0, 0, 0.993, -12.906, 0, -16.646)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree005"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="Tree005"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="Tree005"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="Tree006" type="Node3D" parent="."]
+transform = Transform3D(0.889, 0, 0, 0, 0.889, 0, 0, 0, 0.889, -5.013, 0, -16.732)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree006"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="Tree006"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_bare")
+
+[node name="Tree007" type="Node3D" parent="."]
+transform = Transform3D(0.82, 0, 0, 0, 0.82, 0, 0, 0, 0.82, 1.837, 0, -17.007)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree007"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="Tree007"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_bare")
+
+[node name="Tree008" type="Node3D" parent="."]
+transform = Transform3D(0.895, 0, 0, 0, 0.895, 0, 0, 0, 0.895, 8.231, 0, -16.408)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree008"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="Tree008"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="Tree008"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="Tree009" type="Node3D" parent="."]
+transform = Transform3D(0.907, 0, 0, 0, 0.907, 0, 0, 0, 0.907, 15.211, 0, -16.268)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree009"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="Tree009"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_bare")
+
+[node name="Tree010" type="Node3D" parent="."]
+transform = Transform3D(0.884, 0, 0, 0, 0.884, 0, 0, 0, 0.884, -16.149, 0, -12.921)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree010"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="Tree010"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="Tree010"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="Tree011" type="Node3D" parent="."]
+transform = Transform3D(1.109, 0, 0, 0, 1.109, 0, 0, 0, 1.109, -9.444, 0, -12.767)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree011"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="Tree011"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_bare")
+
+[node name="Tree012" type="Node3D" parent="."]
+transform = Transform3D(1.227, 0, 0, 0, 1.227, 0, 0, 0, 1.227, -1.731, 0, -13.43)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree012"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="Tree012"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="Tree012"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="Tree013" type="Node3D" parent="."]
+transform = Transform3D(1.251, 0, 0, 0, 1.251, 0, 0, 0, 1.251, 4.807, 0, -12.318)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree013"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="Tree013"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_bare")
+
+[node name="Tree014" type="Node3D" parent="."]
+transform = Transform3D(0.819, 0, 0, 0, 0.819, 0, 0, 0, 0.819, 12.457, 0, -12.86)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree014"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="Tree014"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_bare")
+
+[node name="Tree015" type="Node3D" parent="."]
+transform = Transform3D(1.01, 0, 0, 0, 1.01, 0, 0, 0, 1.01, -13.199, 0, -9.365)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree015"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="Tree015"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="Tree015"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="Tree016" type="Node3D" parent="."]
+transform = Transform3D(0.911, 0, 0, 0, 0.911, 0, 0, 0, 0.911, -6.161, 0, -9.703)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree016"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="Tree016"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="Tree016"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="Tree017" type="Node3D" parent="."]
+transform = Transform3D(0.878, 0, 0, 0, 0.878, 0, 0, 0, 0.878, 2.053, 0, -9.823)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree017"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="Tree017"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="Tree017"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="Tree018" type="Node3D" parent="."]
+transform = Transform3D(1.185, 0, 0, 0, 1.185, 0, 0, 0, 1.185, 7.919, 0, -8.907)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree018"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="Tree018"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_bare")
+
+[node name="Tree019" type="Node3D" parent="."]
+transform = Transform3D(0.972, 0, 0, 0, 0.972, 0, 0, 0, 0.972, 15.766, 0, -10.05)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree019"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="Tree019"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="Tree019"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="Tree020" type="Node3D" parent="."]
+transform = Transform3D(1.05, 0, 0, 0, 1.05, 0, 0, 0, 1.05, -15.402, 0, -6.585)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree020"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="Tree020"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="Tree020"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="Tree021" type="Node3D" parent="."]
+transform = Transform3D(1.029, 0, 0, 0, 1.029, 0, 0, 0, 1.029, -8.366, 0, -6.419)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree021"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="Tree021"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_bare")
+
+[node name="Tree022" type="Node3D" parent="."]
+transform = Transform3D(1.229, 0, 0, 0, 1.229, 0, 0, 0, 1.229, -1.537, 0, -6.091)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree022"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="Tree022"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_bare")
+
+[node name="Tree023" type="Node3D" parent="."]
+transform = Transform3D(1.22, 0, 0, 0, 1.22, 0, 0, 0, 1.22, 4.727, 0, -5.59)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree023"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="Tree023"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="Tree023"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="Tree024" type="Node3D" parent="."]
+transform = Transform3D(0.888, 0, 0, 0, 0.888, 0, 0, 0, 0.888, 11.818, 0, -5.502)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree024"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="Tree024"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_bare")
+
+[node name="Tree025" type="Node3D" parent="."]
+transform = Transform3D(1.128, 0, 0, 0, 1.128, 0, 0, 0, 1.128, -12.632, 0, -3.018)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree025"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="Tree025"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="Tree025"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="Tree026" type="Node3D" parent="."]
+transform = Transform3D(1.062, 0, 0, 0, 1.062, 0, 0, 0, 1.062, -5.599, 0, -1.861)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree026"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="Tree026"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="Tree026"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="Tree027" type="Node3D" parent="."]
+transform = Transform3D(1.205, 0, 0, 0, 1.205, 0, 0, 0, 1.205, 8.077, 0, -2.582)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree027"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="Tree027"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_bare")
+
+[node name="Tree028" type="Node3D" parent="."]
+transform = Transform3D(1.185, 0, 0, 0, 1.185, 0, 0, 0, 1.185, 14.944, 0, -3.089)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree028"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="Tree028"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="Tree028"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="Tree029" type="Node3D" parent="."]
+transform = Transform3D(1.022, 0, 0, 0, 1.022, 0, 0, 0, 1.022, -16.27, 0, 1.226)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree029"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="Tree029"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="Tree029"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="Tree030" type="Node3D" parent="."]
+transform = Transform3D(1.021, 0, 0, 0, 1.021, 0, 0, 0, 1.021, -8.372, 0, 1.694)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree030"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="Tree030"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="Tree030"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="Tree031" type="Node3D" parent="."]
+transform = Transform3D(0.986, 0, 0, 0, 0.986, 0, 0, 0, 0.986, -2.338, 0, 1.159)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree031"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="Tree031"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="Tree031"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="Tree032" type="Node3D" parent="."]
+transform = Transform3D(1.223, 0, 0, 0, 1.223, 0, 0, 0, 1.223, 4.815, 0, 0.99)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree032"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="Tree032"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="Tree032"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="Tree033" type="Node3D" parent="."]
+transform = Transform3D(0.926, 0, 0, 0, 0.926, 0, 0, 0, 0.926, 11.915, 0, 0.959)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree033"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="Tree033"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="Tree033"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="Tree034" type="Node3D" parent="."]
+transform = Transform3D(1.045, 0, 0, 0, 1.045, 0, 0, 0, 1.045, -13.127, 0, 4.338)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree034"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="Tree034"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="Tree034"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="Tree035" type="Node3D" parent="."]
+transform = Transform3D(1.224, 0, 0, 0, 1.224, 0, 0, 0, 1.224, -4.974, 0, 4.06)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree035"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="Tree035"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="Tree035"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="Tree036" type="Node3D" parent="."]
+transform = Transform3D(1.166, 0, 0, 0, 1.166, 0, 0, 0, 1.166, 1.834, 0, 4.237)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree036"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="Tree036"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="Tree036"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="Tree037" type="Node3D" parent="."]
+transform = Transform3D(0.909, 0, 0, 0, 0.909, 0, 0, 0, 0.909, 8.645, 0, 5.175)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree037"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="Tree037"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_bare")
+
+[node name="Tree038" type="Node3D" parent="."]
+transform = Transform3D(1.157, 0, 0, 0, 1.157, 0, 0, 0, 1.157, 15.97, 0, 4.16)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree038"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="Tree038"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_bare")
+
+[node name="Tree039" type="Node3D" parent="."]
+transform = Transform3D(0.833, 0, 0, 0, 0.833, 0, 0, 0, 0.833, -15.457, 0, 8.096)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree039"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="Tree039"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="Tree039"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="Tree040" type="Node3D" parent="."]
+transform = Transform3D(0.884, 0, 0, 0, 0.884, 0, 0, 0, 0.884, -8.837, 0, 8.659)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree040"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="Tree040"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="Tree040"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="Tree041" type="Node3D" parent="."]
+transform = Transform3D(1.14, 0, 0, 0, 1.14, 0, 0, 0, 1.14, -2.428, 0, 8.52)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree041"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="Tree041"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="Tree041"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="Tree042" type="Node3D" parent="."]
+transform = Transform3D(0.96, 0, 0, 0, 0.96, 0, 0, 0, 0.96, 4.534, 0, 7.4)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree042"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="Tree042"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="Tree042"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="Tree043" type="Node3D" parent="."]
+transform = Transform3D(1.069, 0, 0, 0, 1.069, 0, 0, 0, 1.069, 11.335, 0, 7.435)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree043"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="Tree043"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_bare")
+
+[node name="Tree044" type="Node3D" parent="."]
+transform = Transform3D(0.972, 0, 0, 0, 0.972, 0, 0, 0, 0.972, 16.119, 0, 11.104)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree044"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="Tree044"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="Tree044"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="WallS01" type="Node3D" parent="."]
+transform = Transform3D(1.263, 0, 0, 0, 1.263, 0, 0, 0, 1.263, -16.355, 0, -21.242)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallS01"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="WallS01"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_bare")
+
+[node name="WallS02" type="Node3D" parent="."]
+transform = Transform3D(1.178, 0, 0, 0, 1.178, 0, 0, 0, 1.178, -12.86, 0, -21.668)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallS02"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="WallS02"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_bare")
+
+[node name="WallS03" type="Node3D" parent="."]
+transform = Transform3D(1.007, 0, 0, 0, 1.007, 0, 0, 0, 1.007, -10.953, 0, -21.009)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallS03"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="WallS03"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_bare")
+
+[node name="WallS04" type="Node3D" parent="."]
+transform = Transform3D(0.973, 0, 0, 0, 0.973, 0, 0, 0, 0.973, -8.234, 0, -21.505)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallS04"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="WallS04"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="WallS04"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="WallS05" type="Node3D" parent="."]
+transform = Transform3D(1.104, 0, 0, 0, 1.104, 0, 0, 0, 1.104, -6.252, 0, -21.546)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallS05"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="WallS05"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="WallS05"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="WallS06" type="Node3D" parent="."]
+transform = Transform3D(1.315, 0, 0, 0, 1.315, 0, 0, 0, 1.315, -4.001, 0, -21.059)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallS06"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="WallS06"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="WallS06"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="WallS07" type="Node3D" parent="."]
+transform = Transform3D(1.067, 0, 0, 0, 1.067, 0, 0, 0, 1.067, 3.424, 0, -20.492)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallS07"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="WallS07"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="WallS07"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="WallS08" type="Node3D" parent="."]
+transform = Transform3D(1.057, 0, 0, 0, 1.057, 0, 0, 0, 1.057, 6.558, 0, -20.599)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallS08"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="WallS08"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="WallS08"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="WallS09" type="Node3D" parent="."]
+transform = Transform3D(1.221, 0, 0, 0, 1.221, 0, 0, 0, 1.221, 9.649, 0, -20.717)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallS09"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="WallS09"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_bare")
+
+[node name="WallS10" type="Node3D" parent="."]
+transform = Transform3D(0.987, 0, 0, 0, 0.987, 0, 0, 0, 0.987, 11.987, 0, -20.813)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallS10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="WallS10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="WallS10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="WallS11" type="Node3D" parent="."]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 14.482, 0, -21.021)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallS11"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="WallS11"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="WallS11"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="WallN01" type="Node3D" parent="."]
+transform = Transform3D(1.196, 0, 0, 0, 1.196, 0, 0, 0, 1.196, -16.209, 0, 20.714)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallN01"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="WallN01"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_bare")
+
+[node name="WallN02" type="Node3D" parent="."]
+transform = Transform3D(1.314, 0, 0, 0, 1.314, 0, 0, 0, 1.314, -14.084, 0, 21.588)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallN02"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="WallN02"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="WallN02"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="WallN03" type="Node3D" parent="."]
+transform = Transform3D(1.264, 0, 0, 0, 1.264, 0, 0, 0, 1.264, -11.27, 0, 21.16)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallN03"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="WallN03"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_bare")
+
+[node name="WallN04" type="Node3D" parent="."]
+transform = Transform3D(1.265, 0, 0, 0, 1.265, 0, 0, 0, 1.265, -7.811, 0, 21.127)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallN04"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="WallN04"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="WallN04"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="WallN05" type="Node3D" parent="."]
+transform = Transform3D(0.988, 0, 0, 0, 0.988, 0, 0, 0, 0.988, -5.718, 0, 21.144)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallN05"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="WallN05"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_bare")
+
+[node name="WallN06" type="Node3D" parent="."]
+transform = Transform3D(1.249, 0, 0, 0, 1.249, 0, 0, 0, 1.249, -4.009, 0, 20.494)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallN06"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="WallN06"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="WallN06"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="WallN07" type="Node3D" parent="."]
+transform = Transform3D(1.345, 0, 0, 0, 1.345, 0, 0, 0, 1.345, -0.947, 0, 20.502)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallN07"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="WallN07"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="WallN07"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="WallN08" type="Node3D" parent="."]
+transform = Transform3D(1.225, 0, 0, 0, 1.225, 0, 0, 0, 1.225, 1.989, 0, 20.704)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallN08"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="WallN08"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="WallN08"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="WallN09" type="Node3D" parent="."]
+transform = Transform3D(1.213, 0, 0, 0, 1.213, 0, 0, 0, 1.213, 4.596, 0, 21.308)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallN09"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="WallN09"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_bare")
+
+[node name="WallN10" type="Node3D" parent="."]
+transform = Transform3D(1.267, 0, 0, 0, 1.267, 0, 0, 0, 1.267, 7.021, 0, 20.877)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallN10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="WallN10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="WallN10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="WallN11" type="Node3D" parent="."]
+transform = Transform3D(1.199, 0, 0, 0, 1.199, 0, 0, 0, 1.199, 9.096, 0, 21.102)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallN11"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="WallN11"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="WallN11"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="WallN12" type="Node3D" parent="."]
+transform = Transform3D(1.09, 0, 0, 0, 1.09, 0, 0, 0, 1.09, 10.885, 0, 21.438)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallN12"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="WallN12"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="WallN12"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="WallN13" type="Node3D" parent="."]
+transform = Transform3D(1.053, 0, 0, 0, 1.053, 0, 0, 0, 1.053, 13.512, 0, 20.533)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallN13"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="WallN13"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="WallN13"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="WallW01" type="Node3D" parent="."]
+transform = Transform3D(1.047, 0, 0, 0, 1.047, 0, 0, 0, 1.047, -16.463, 0, -18.1)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallW01"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="WallW01"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="WallW01"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="WallW02" type="Node3D" parent="."]
+transform = Transform3D(1.035, 0, 0, 0, 1.035, 0, 0, 0, 1.035, -17.418, 0, -16.695)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallW02"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="WallW02"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="WallW02"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="WallW03" type="Node3D" parent="."]
+transform = Transform3D(1.325, 0, 0, 0, 1.325, 0, 0, 0, 1.325, -17.162, 0, -13.457)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallW03"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="WallW03"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_bare")
+
+[node name="WallW04" type="Node3D" parent="."]
+transform = Transform3D(0.957, 0, 0, 0, 0.957, 0, 0, 0, 0.957, -16.937, 0, -10.323)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallW04"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="WallW04"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_bare")
+
+[node name="WallW05" type="Node3D" parent="."]
+transform = Transform3D(1.059, 0, 0, 0, 1.059, 0, 0, 0, 1.059, -16.792, 0, -8.235)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallW05"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="WallW05"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="WallW05"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="WallW06" type="Node3D" parent="."]
+transform = Transform3D(1.066, 0, 0, 0, 1.066, 0, 0, 0, 1.066, -17.115, 0, -5.328)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallW06"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="WallW06"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="WallW06"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="WallW07" type="Node3D" parent="."]
+transform = Transform3D(1.176, 0, 0, 0, 1.176, 0, 0, 0, 1.176, -16.626, 0, -3.158)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallW07"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="WallW07"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_bare")
+
+[node name="WallW08" type="Node3D" parent="."]
+transform = Transform3D(1.24, 0, 0, 0, 1.24, 0, 0, 0, 1.24, -17.637, 0, -1.308)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallW08"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="WallW08"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="WallW08"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="WallW09" type="Node3D" parent="."]
+transform = Transform3D(1.223, 0, 0, 0, 1.223, 0, 0, 0, 1.223, -17.363, 0, 1.958)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallW09"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="WallW09"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_bare")
+
+[node name="WallW10" type="Node3D" parent="."]
+transform = Transform3D(1.006, 0, 0, 0, 1.006, 0, 0, 0, 1.006, -17.363, 0, 4.322)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallW10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="WallW10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="WallW10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="WallW11" type="Node3D" parent="."]
+transform = Transform3D(1.297, 0, 0, 0, 1.297, 0, 0, 0, 1.297, -17.643, 0, 6.145)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallW11"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="WallW11"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="WallW11"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="WallW12" type="Node3D" parent="."]
+transform = Transform3D(0.965, 0, 0, 0, 0.965, 0, 0, 0, 0.965, -16.808, 0, 8.794)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallW12"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="WallW12"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_bare")
+
+[node name="WallW13" type="Node3D" parent="."]
+transform = Transform3D(0.981, 0, 0, 0, 0.981, 0, 0, 0, 0.981, -16.37, 0, 11.958)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallW13"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="WallW13"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_bare")
+
+[node name="WallW14" type="Node3D" parent="."]
+transform = Transform3D(1.135, 0, 0, 0, 1.135, 0, 0, 0, 1.135, -16.378, 0, 14.363)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallW14"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="WallW14"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_bare")
+
+[node name="WallW15" type="Node3D" parent="."]
+transform = Transform3D(1.311, 0, 0, 0, 1.311, 0, 0, 0, 1.311, -16.849, 0, 17.081)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallW15"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="WallW15"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="WallW15"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="WallE01" type="Node3D" parent="."]
+transform = Transform3D(1.133, 0, 0, 0, 1.133, 0, 0, 0, 1.133, 16.407, 0, -18.294)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallE01"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="WallE01"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_bare")
+
+[node name="WallE02" type="Node3D" parent="."]
+transform = Transform3D(0.992, 0, 0, 0, 0.992, 0, 0, 0, 0.992, 17.694, 0, -16.347)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallE02"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="WallE02"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_bare")
+
+[node name="WallE03" type="Node3D" parent="."]
+transform = Transform3D(1.237, 0, 0, 0, 1.237, 0, 0, 0, 1.237, 16.593, 0, -13.188)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallE03"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="WallE03"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="WallE03"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="WallE04" type="Node3D" parent="."]
+transform = Transform3D(1.317, 0, 0, 0, 1.317, 0, 0, 0, 1.317, 16.437, 0, -11.205)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallE04"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="WallE04"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="WallE04"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="WallE05" type="Node3D" parent="."]
+transform = Transform3D(1.019, 0, 0, 0, 1.019, 0, 0, 0, 1.019, 17.34, 0, -9.004)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallE05"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="WallE05"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_bare")
+
+[node name="WallE06" type="Node3D" parent="."]
+transform = Transform3D(1.116, 0, 0, 0, 1.116, 0, 0, 0, 1.116, 17.616, 0, -5.51)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallE06"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="WallE06"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_bare")
+
+[node name="WallE07" type="Node3D" parent="."]
+transform = Transform3D(1.037, 0, 0, 0, 1.037, 0, 0, 0, 1.037, 17.241, 0, -4.099)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallE07"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="WallE07"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_bare")
+
+[node name="WallE08" type="Node3D" parent="."]
+transform = Transform3D(1.142, 0, 0, 0, 1.142, 0, 0, 0, 1.142, 16.305, 0, -0.48)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallE08"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="WallE08"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="WallE08"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="WallE09" type="Node3D" parent="."]
+transform = Transform3D(1.081, 0, 0, 0, 1.081, 0, 0, 0, 1.081, 16.7, 0, 0.988)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallE09"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="WallE09"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_bare")
+
+[node name="WallE10" type="Node3D" parent="."]
+transform = Transform3D(1.107, 0, 0, 0, 1.107, 0, 0, 0, 1.107, 16.794, 0, 3.486)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallE10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="WallE10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="WallE10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="WallE11" type="Node3D" parent="."]
+transform = Transform3D(1.104, 0, 0, 0, 1.104, 0, 0, 0, 1.104, 17.105, 0, 5.922)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallE11"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="WallE11"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_bare")
+
+[node name="WallE12" type="Node3D" parent="."]
+transform = Transform3D(1.041, 0, 0, 0, 1.041, 0, 0, 0, 1.041, 17.413, 0, 9.264)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallE12"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="WallE12"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="WallE12"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="WallE13" type="Node3D" parent="."]
+transform = Transform3D(1.186, 0, 0, 0, 1.186, 0, 0, 0, 1.186, 17.016, 0, 11.713)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallE13"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="WallE13"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="WallE13"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="WallE14" type="Node3D" parent="."]
+transform = Transform3D(1.137, 0, 0, 0, 1.137, 0, 0, 0, 1.137, 17.683, 0, 13.343)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallE14"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="WallE14"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="WallE14"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="WallE15" type="Node3D" parent="."]
+transform = Transform3D(1.041, 0, 0, 0, 1.041, 0, 0, 0, 1.041, 17.521, 0, 16.747)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallE15"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Cone1" type="MeshInstance3D" parent="WallE15"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+mesh = SubResource("mesh_cone1")
+material_override = SubResource("mat_foliage")
+
+[node name="Cone2" type="MeshInstance3D" parent="WallE15"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("mesh_cone2")
+material_override = SubResource("mat_foliage")
+
+[node name="WallC1" type="Node3D" parent="."]
+transform = Transform3D(1.319, 0, 0, 0, 1.319, 0, 0, 0, 1.319, -16.981, 0, -20.034)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallC1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="WallC1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_bare")
+
+[node name="WallC2" type="Node3D" parent="."]
+transform = Transform3D(1.085, 0, 0, 0, 1.085, 0, 0, 0, 1.085, 16.567, 0, -19.463)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallC2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="WallC2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_bare")
+
+[node name="WallC3" type="Node3D" parent="."]
+transform = Transform3D(1.335, 0, 0, 0, 1.335, 0, 0, 0, 1.335, -16.914, 0, 20.247)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallC3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="WallC3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_bare")
+
+[node name="WallC4" type="Node3D" parent="."]
+transform = Transform3D(1.194, 0, 0, 0, 1.194, 0, 0, 0, 1.194, 16.436, 0, 19.808)
+
+[node name="Trunk" type="MeshInstance3D" parent="WallC4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_trunk")
+material_override = SubResource("mat_trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="WallC4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("mesh_crown")
+material_override = SubResource("mat_bare")
+
+[node name="PropBag1" parent="." instance=ExtResource("5_bag")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0, -17.5)
+
+[node name="PropBag2" parent="." instance=ExtResource("5_bag")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0, -16.8)
+
+[node name="PropCan1" parent="." instance=ExtResource("6_can")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, -10)
+
+[node name="PropCan2" parent="." instance=ExtResource("6_can")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0, -2)
+
+[node name="PropCan3" parent="." instance=ExtResource("6_can")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 0, 4)
+
+[node name="PropBottle1" parent="." instance=ExtResource("7_bdark")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 0, -6)
+
+[node name="PropBottle2" parent="." instance=ExtResource("7_bdark")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0, 7.5)
+
+[node name="Player" parent="." instance=ExtResource("4_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -16)
+
+[node name="PostLayer" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="Post" type="ColorRect" parent="PostLayer"]
+material = SubResource("post_mat")
+anchors_preset = 15
+anchor_right = 1
+anchor_bottom = 1
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

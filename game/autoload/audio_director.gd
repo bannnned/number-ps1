@@ -4,30 +4,74 @@ extends Node
 ## петли зациклены. Если файл слоя не загрузился — автоматический откат на
 ## старый синтез (_synth_*), чтобы звук не пропадал. Микс = сцена (scene_layers)
 ## + tension (тревога). На вебе старт отложен до первого ввода.
+##
+## Раунд 3 (слышимость): у каждого слоя trim-калибровка (TRIM_DB) — микс-значение
+## 0.35–0.6 даёт эффективный RMS ≥ 0.05 на слой (аудибельно, -26 dBFS и выше),
+## без раздражения: слои разведены по спектру и громкости, а не заглушены все
+## сразу. Смена локации гасит «осиротевшие» слои (музыка тусовки больше не тянется
+## в универ/улицу). Суб-дрон — файловая запись (глухой руммбл), не синус-пара.
 
 const RATE := 22050
 const LOOP_SEC := 4.286  # 8 тактов кика при 112 BPM — бесшовная музыка (fallback)
 
-## Реальные записи по слоям. «sub» без файла — остаётся синтез (глубокий дрон).
+## Реальные записи по слоям. street/sub — новые (раунд 3).
 const LOOP_FILES := {
 	"vent": "res://assets/sfx/vent_room_tone.wav",
 	"fridge": "res://assets/sfx/fridge_hum_loop.wav",
-	"street": "res://assets/sfx/street_night_loop.ogg",
+	"street": "res://assets/sfx/street_night_cars_loop.ogg",
 	"pc": "res://assets/sfx/pc_machine_loop.ogg",
 	"music": "res://assets/sfx/music_chilllofir_loop.ogg",
 	"crowd": "res://assets/sfx/crowd_cafe_murmur.wav",
+	"sub": "res://assets/sfx/sub_drone_loop.ogg",
 }
+
+## Измеренный RMS исходников (mono) — база калибровки trim и прикидки
+## слышимости в логе (audio_mix.eff_rms). Поддерживать при замене файлов.
+const SOURCE_RMS := {
+	"vent": 0.100, "fridge": 0.080, "street": 0.1965, "pc": 0.1006,
+	"music": 0.1387, "crowd": 0.1532, "sub": 0.1589,
+}
+## RMS синтезных fallback'ов (для честной прикидки в логе, если файла нет).
+const SYNTH_RMS := {
+	"vent": 0.091, "fridge": 0.229, "street": 0.150, "pc": 0.178,
+	"music": 0.150, "crowd": 0.200, "sub": 0.160,
+}
+## Trim-калибровка слоёв, дБ. Цель: при типовом микс-значении слоя его
+## эффективный RMS ≥ 0.05 (см. отчёт раунда 3), пик ≤ 0.98 на максимуме микса.
+##   vent   +6 дБ: 0.5×0.100×2.0  ≈ 0.100 (room tone присутствует всегда)
+##   street +0 дБ: файл уже выровнен до RMS 0.1965 (0.45 → 0.088)
+##   fridge +8 дБ: 0.35×0.080×2.5 ≈ 0.070 (файл был тише остальных)
+##   pc     +6 дБ: 0.35×0.101×2.0 ≈ 0.070
+##   music   0 дБ: 0.6×0.139 = 0.083 (исходник громкий, пик 1.0 — запаса нет)
+##   crowd +1.5 дБ: 0.6×0.153×1.19 ≈ 0.109
+##   sub     0 дБ: файл выровнен до RMS 0.1589 (0.45 → 0.071)
+const TRIM_DB := {
+	"vent": 6.0, "fridge": 8.0, "street": 0.0, "pc": 6.0,
+	"music": 0.0, "crowd": 1.5, "sub": 0.0,
+}
+
+## Локации под открытым небом (street слышен напрямую, а не «из окна»).
+const OUTDOOR_LOCATIONS := ["m1_street", "menu", "m0_greybox"]
+## Локации, где рядом есть компьютер/техника (базовый слой pc).
+const PC_LOCATIONS := ["l5_flat", "l6_friend"]
 
 var layers := {"vent": 0.0, "fridge": 0.0, "street": 0.0, "pc": 0.0, "music": 0.0, "crowd": 0.0, "sub": 0.0}
 ## Базовые уровни сцены (set_layer) — живут поверх tension-микса.
 var scene_layers := {"vent": 0.0, "fridge": 0.0, "street": 0.0, "pc": 0.0, "music": 0.0, "crowd": 0.0, "sub": 0.0}
 
 var _players := {}
+var _file_ok := {}
 var _started := false
 var _log_accum := 0.0
 var _buzz_player: AudioStreamPlayer
 var _duck_factor := 1.0
 var _duck_until_ms := 0
+## Сброс «осиротевших» слоёв при смене локации: каждый слой помнит локацию,
+## которая его выставила; слои прошлой сцены (музыка тусовки и т.п.) не тянутся
+## в следующую. Сцены ставят current_location первой строкой _ready, поэтому
+## слои «своей» сцены не затрагиваются (без гонок по кадрам).
+var _location := ""
+var _owner_location := {}
 
 func _ready() -> void:
 	_build_players()
@@ -56,7 +100,7 @@ func _start() -> void:
 	set_process(true)
 	for layer_name in _players:
 		_players[layer_name].play()
-	TestHarness.log_event("audio_started", {})
+	TestHarness.log_event("audio_started", {"file_layers": _file_ok})
 
 func _build_players() -> void:
 	var streams := {
@@ -66,7 +110,7 @@ func _build_players() -> void:
 		"pc": _layer_stream("pc", _to_stream(_seamless(_synth_pc()))),
 		"music": _layer_stream("music", _to_stream(_synth_music())),
 		"crowd": _layer_stream("crowd", _to_stream(_seamless(_synth_crowd()))),
-		"sub": _to_stream(_seamless(_synth_sub())),
+		"sub": _layer_stream("sub", _to_stream(_seamless(_synth_sub()))),
 	}
 	for layer_name in streams:
 		var p := AudioStreamPlayer.new()
@@ -82,11 +126,13 @@ func _layer_stream(layer_name: String, fallback: AudioStream) -> AudioStream:
 		var s: AudioStream = load(path)
 		if s != null:
 			_make_loop(s)
+			_file_ok[layer_name] = true
 			TestHarness.log_event("sfx_file", {
 				"layer": layer_name, "path": path, "ok": true,
 				"class": s.get_class(), "length": s.get_length(),
 			})
 			return s
+	_file_ok[layer_name] = false
 	TestHarness.log_event("sfx_file", {
 		"layer": layer_name, "path": path, "ok": false, "class": "synth",
 	})
@@ -109,6 +155,7 @@ func _make_loop(s: AudioStream) -> void:
 func set_layer(layer_name: String, value: float) -> void:
 	if scene_layers.has(layer_name):
 		scene_layers[layer_name] = clampf(value, 0.0, 1.0)
+		_owner_location[layer_name] = String(Game.current_location)
 
 func set_layer_bulk(values: Dictionary) -> void:
 	for key in values:
@@ -138,34 +185,77 @@ func duck(seconds: float, floor_level: float = 0.15) -> void:
 	TestHarness.log_event("audio_duck", {"seconds": seconds})
 
 func _process(delta: float) -> void:
+	_reset_orphan_layers()
 	var t_eff := clampf((Game.tension - 10.0) / 60.0, 0.0, 1.0)
 	if _duck_until_ms != 0 and Time.get_ticks_msec() > _duck_until_ms:
 		_duck_until_ms = 0
 		_duck_factor = 1.0
-	# Целевые уровни: сцена задаёт базу, tension добавляет тревогу.
-	# Калибровка (раунд 2): файлы слоёв выровнены по RMS (фон ~0.08–0.10,
-	# музыка/толпа громче), поэтому таргеты честные и тихий город не теряется:
-	# vent/street держатся у 0.18, суб-дрон — только при высокой тревоге.
-	var targets := {
-		"vent": maxf(0.18 + 0.05 * t_eff, scene_layers["vent"]),
-		"street": maxf(0.18 - 0.06 * t_eff, scene_layers["street"]),
-		"fridge": scene_layers["fridge"],
-		"pc": scene_layers["pc"],
-		"music": scene_layers["music"],
-		"crowd": scene_layers["crowd"],
-		# Суб-дрон только при tension > 40 (t_eff > 0.5), максимум 0.35:
-		# ровный гул без пульсаций — тревога нарастает плавно.
-		"sub": clampf((t_eff - 0.5) * 2.0, 0.0, 1.0) * 0.35,
-	}
+	var targets := _mix_targets(t_eff)
 	for layer_name in targets:
 		var target: float = targets[layer_name] * _duck_factor
 		layers[layer_name] = lerpf(layers[layer_name], target, delta * 1.5)
 		var gain: float = clampf(layers[layer_name], 0.0001, 1.0)
-		_players[layer_name].volume_db = linear_to_db(gain)
+		# Trim-калибровка слоя поверх микс-громкости (см. TRIM_DB).
+		_players[layer_name].volume_db = linear_to_db(gain) + TRIM_DB[layer_name]
 	_log_accum += delta
 	if _log_accum > 5.0:
 		_log_accum = 0.0
-		TestHarness.log_event("audio_mix", {"tension": Game.tension, "layers": layers})
+		TestHarness.log_event("audio_mix", {
+			"tension": Game.tension, "location": _location,
+			"layers": layers, "eff_rms": _eff_rms(),
+		})
+
+## Целевые уровни: сцена задаёт базу, tension добавляет тревогу.
+## Калибровка (раунд 3): таргеты под AUDIBLE-уровень (eff_rms ≥ 0.05 на слой),
+## баланс между слоями — vent/room tone держит комнату, street живёт машинами,
+## music/crowd открываются только на тусовке, sub — глухой руммбл при тревоге.
+func _mix_targets(t_eff: float) -> Dictionary:
+	var loc := String(Game.current_location)
+	var outdoor: bool = loc in OUTDOOR_LOCATIONS
+	# Контекст «тусовка» — по слоям, которые ставит только сцена 1.
+	var party: bool = scene_layers["music"] >= 0.4 or scene_layers["crowd"] >= 0.4
+	# vent: room tone/вентиляция слышна всегда, с тревогой чуть плотнее.
+	var vent: float = maxf(0.5 + 0.1 * t_eff, scene_layers["vent"])
+	# street: база 0.45 (задание раунда 3), на тусовке 0.55; в помещении глуше
+	# (окно/стена), к пику тревоги улица отходит на второй план.
+	var street_base: float = 0.55 if party else (0.45 if outdoor else 0.32)
+	var street: float = maxf(street_base - 0.12 * t_eff, scene_layers["street"])
+	# fridge/pc: базовые значения только там, где им есть место (в помещении,
+	# pc — там, где есть техника); на улице слои живут только от сцены.
+	var fridge: float = maxf(0.35, scene_layers["fridge"]) if not outdoor else scene_layers["fridge"]
+	var pc: float = maxf(0.35, scene_layers["pc"]) if loc in PC_LOCATIONS else scene_layers["pc"]
+	# music/crowd: на тусовке 0.6, в эпилоге — то, что выставила сцена.
+	var music: float = maxf(0.6, scene_layers["music"]) if party else scene_layers["music"]
+	var crowd: float = maxf(0.6, scene_layers["crowd"]) if party else scene_layers["crowd"]
+	# sub: глухой дрон тревоги — от tension ≈34, к пику 0.45 (eff ≈ 0.071).
+	var sub: float = clampf((t_eff - 0.4) / 0.6, 0.0, 1.0) * 0.45
+	return {
+		"vent": vent, "street": street, "fridge": fridge, "pc": pc,
+		"music": music, "crowd": crowd, "sub": sub,
+	}
+
+## При смене локации гасим слои, владельцем которых не является текущая сцена
+## (например, музыка тусовки не должна играть в универе и на улице).
+func _reset_orphan_layers() -> void:
+	var loc := String(Game.current_location)
+	if loc == _location:
+		return
+	_location = loc
+	var reset_count := 0
+	for layer_name in scene_layers:
+		if String(_owner_location.get(layer_name, "")) != loc and scene_layers[layer_name] != 0.0:
+			scene_layers[layer_name] = 0.0
+			reset_count += 1
+	if reset_count > 0:
+		TestHarness.log_event("scene_mix_reset", {"location": loc, "reset": reset_count})
+
+## Прикидка эффективного RMS по слоям (для верификации слышимости в логе).
+func _eff_rms() -> Dictionary:
+	var eff := {}
+	for layer_name in layers:
+		var src: float = SOURCE_RMS[layer_name] if _file_ok.get(layer_name, false) else SYNTH_RMS[layer_name]
+		eff[layer_name] = snappedf(layers[layer_name] * src * db_to_linear(TRIM_DB[layer_name]), 0.001)
+	return eff
 
 # --- Синтез (fallback, если файл слоя не загрузился) ---------------------
 
@@ -255,15 +345,32 @@ func _synth_pc() -> PackedFloat32Array:
 		out[i] = sin(TAU * 120.0 * t) * 0.25 + raw[i] * 0.05
 	return out
 
-## Суб-бас тревоги: ровный дрон из детюн-пары 40 + 40.7 Гц — лёгкое
-## биение 0.7 Гц без LFO-модуляции громкости (пульсация раздражала).
+## Суб-бас тревоги (fallback): ГЛУХОЙ дрон — шум через низкий резонанс-руммбл +
+## тихий заякоренный тон ~38 Гц. Без чистой пары 40/40.7 Гц: биения детюн-пары
+## на низкой громкости читались как «жужжание с амплитудой». Тон 163/LOOP_SEC Гц
+## — целое число циклов на петлю (бесшовный стык), RMS выровнен к 0.16.
 func _synth_sub() -> PackedFloat32Array:
-	var n := int(RATE * LOOP_SEC)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 13579
+	var raw := _noise(int(RATE * LOOP_SEC), rng)
+	var n := raw.size()
 	var out := PackedFloat32Array()
 	out.resize(n)
+	var acc := 0.0
+	var lp_a := 0.0336  # однополюсный LP ~120 Гц: руммбл вместо «жужжания»
 	for i in n:
 		var t := float(i) / RATE
-		out[i] = (sin(TAU * 40.0 * t) * 0.5 + sin(TAU * 40.7 * t) * 0.45) * 0.85
+		acc = lerpf(acc, raw[i], lp_a)
+		var rumble := acc * 2.2
+		var anchor := sin(TAU * (163.0 / LOOP_SEC) * t) * 0.10
+		out[i] = clampf(rumble + anchor, -1.0, 1.0)
+	# Нормализация RMS к 0.16 — fallback звучит как файл, а не «громче/тише».
+	var sum_sq := 0.0
+	for i in n:
+		sum_sq += out[i] * out[i]
+	var k := 0.16 / maxf(sqrt(sum_sq / n), 0.0001)
+	for i in n:
+		out[i] = clampf(out[i] * k, -0.95, 0.95)
 	return out
 
 ## Диегетическая музыка тусовки «из соседней комнаты»: кик 112 BPM + хэты.

@@ -11,10 +11,27 @@ func _ready() -> void:
 	PhotoRegistry.photo_identified.connect(_on_identified)
 	# Переход «толпа → пустота»: гул улицы приходит почти из тишины.
 	AudioDirector.duck(2.5, 0.1)
+	# Уличный микс: ночной гул города чуть громче, вентиляция почти нулевая.
+	AudioDirector.set_layer_bulk({"street": 0.5, "vent": 0.05})
 	_flow.call_deferred()
+	# Троица у дороги расходится сразу после входа — улица пустеет на глазах.
+	_trio_leaves.call_deferred()
 
 func _wait(sec: float) -> void:
 	await get_tree().create_timer(sec * _scale).timeout
+
+## Троица у дороги расходится: уходит на юг вдоль тротуара и «растворяется».
+func _trio_leaves() -> void:
+	var targets: Array[Vector3] = [
+		Vector3(4.7, 0, -16), Vector3(4.9, 0, -17), Vector3(4.5, 0, -15)]
+	var trio: Array = [$Trio1, $Trio2, $Trio3]
+	for i in trio.size():
+		trio[i].walk_to(targets[i], 1.4)
+	await _wait(25.0)
+	for npc in trio:
+		if is_instance_valid(npc):
+			npc.visible = false
+			npc.collision_layer = 0
 
 func _flow() -> void:
 	Game.set_tension(14.0)
@@ -81,6 +98,11 @@ func _serial_p11() -> void:
 	Phone.add_message("friend", "them", "эй. где ты. отвечай")
 	Phone.add_message("friend", "them", "это улица твоя?")
 	await _wait(4.0)
+	# «Там никого»: фигура с кадра исчезает — на улице больше никого нет.
+	var figure: Node3D = get_node_or_null("Figure")
+	if figure != null:
+		figure.visible = false
+		figure.collision_layer = 0
 	# Сцена 8: к другу, ночёвка, утром — своя квартира.
 	get_tree().change_scene_to_file("res://scenes/l6_friend.tscn")
 
