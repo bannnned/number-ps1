@@ -116,9 +116,15 @@ func _cut(way: String) -> void:
 		return
 	_black.color.a = 1.0
 	await _wait(3.0)
+	_end_label.text = "..."
+	var tw := create_tween()
+	tw.tween_property(_end_label, "modulate:a", 1.0, 1.5)
+	await tw.finished
+	await _wait(2.0)
+	_end_label.text = "Позже. Другое место.\nЧей-то телефон вибрирует."
+	await _wait(3.0)
+	_end_label.text = "Знакомое фото.\nВ углу кадра — край чьего-то ковра."
+	await _wait(3.0)
 	_end_label.text = "НОМЕР.\nВертикальный срез. Конец прототипа."
-	var tw2 := create_tween()
-	tw2.tween_property(_end_label, "modulate:a", 1.0, 2.0)
-	await tw2.finished
-	await _wait(4.0)
+	await _wait(3.0)
 	get_tree().quit(0)

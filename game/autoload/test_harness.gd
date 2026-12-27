@@ -52,6 +52,7 @@ const SCENE_MAP := {
 	"m1": "res://scenes/m1_street.tscn",
 	"m2": "res://scenes/l1_party.tscn",
 	"m3": "res://scenes/l5_flat.tscn",
+	"m4": "res://scenes/l5_flat.tscn",
 }
 
 func _run_smoke_test() -> void:
@@ -69,7 +70,7 @@ func _run_smoke_test() -> void:
 	if test_script == "m2":
 		await _run_m2_test()
 		return
-	if test_script == "m3":
+	if test_script == "m3" or test_script == "m4":
 		await _run_m3_test()
 		return
 	var player: Node3D = get_tree().get_first_node_in_group("player")
@@ -172,8 +173,9 @@ func _run_m2_test() -> void:
 	await get_tree().create_timer(0.3).timeout
 	get_tree().quit(0 if ok else 1)
 
-## M3: финал «не обернись» — ждём начало финала, симулируем поворот, ждём тишины.
+## M3/M4: финал «не обернись». m3 — обернулся, m4 — выдержал до лимита.
 func _run_m3_test() -> void:
+	var expect_way := "held" if test_script == "m4" else "turned"
 	var ok := true
 	var t0 := Time.get_ticks_msec()
 	var scene: Node = get_tree().current_scene
@@ -200,13 +202,14 @@ func _run_m3_test() -> void:
 				ok = false
 				log_event("check_failed", {"what": "finale_mode_off"})
 			else:
-				player.rotation.y += 2.0
-				player.yaw_dev = 2.0
+				if expect_way == "turned":
+					player.rotation.y += 2.0
+					player.yaw_dev = 2.0
 				t0 = Time.get_ticks_msec()
-				while scene.finale_done == "" and Time.get_ticks_msec() - t0 < 10000:
+				while scene.finale_done == "" and Time.get_ticks_msec() - t0 < 30000:
 					await get_tree().process_frame
 				log_event("m3_finale_done", {"way": scene.finale_done})
-				if scene.finale_done != "turned":
+				if scene.finale_done != expect_way:
 					ok = false
 					log_event("check_failed", {"what": "wrong_outcome"})
 	take_screenshot("m3")
