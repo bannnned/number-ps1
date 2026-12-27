@@ -9,7 +9,14 @@ Write-Host "== IMPORT =="
 if ($LASTEXITCODE -ne 0) { Write-Host "IMPORT FAILED"; exit $LASTEXITCODE }
 
 Write-Host "== RUN TEST: $TestScene =="
-& $godot --path $proj -- --test-scene=$TestScene
+$map = @{
+	m0 = "res://scenes/m0_greybox.tscn"
+	m1 = "res://scenes/m1_street.tscn"
+	m2 = "res://scenes/l1_party.tscn"
+	m3 = "res://scenes/l5_flat.tscn"
+}
+$scene = $map[$TestScene]
+& $godot --path $proj $scene -- --test-scene=$TestScene
 $code = $LASTEXITCODE
 Write-Host "== EXIT CODE: $code =="
 exit $code

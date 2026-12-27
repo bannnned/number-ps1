@@ -1,4 +1,4 @@
-extends CharacterBody3D
+﻿extends CharacterBody3D
 ## Игрок: WASD + мышь. Head bob выключен (укачивание), FOV 70, спринт по Shift.
 
 const WALK_SPEED := 3.2
@@ -11,6 +11,21 @@ const MAX_PITCH := 1.4
 var _pitch := 0.0
 var _near_interactable: Node = null
 
+## Финальная механика «не обернись» (сцена 13): мышь сопротивляется,
+## отклонение от стартового ракурса фиксируется, сцена решает исход.
+var finale_mode := false
+var yaw_dev := 0.0
+var _finale_yaw0 := 0.0
+
+func set_finale(on: bool) -> void:
+	finale_mode = on
+	if on:
+		_finale_yaw0 = rotation.y
+		yaw_dev = 0.0
+		if Phone.is_open:
+			Phone.toggle()
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
 func _ready() -> void:
 	add_to_group("player")
 	if not TestHarness.test_mode:
@@ -18,9 +33,12 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		rotate_y(-event.relative.x * MOUSE_SENSITIVITY)
+		var sens := MOUSE_SENSITIVITY * (0.35 if finale_mode else 1.0)
+		rotate_y(-event.relative.x * sens)
 		_pitch = clampf(_pitch - event.relative.y * MOUSE_SENSITIVITY, -MAX_PITCH, MAX_PITCH)
 		camera.rotation.x = _pitch
+		if finale_mode:
+			yaw_dev = absf(wrapf(rotation.y - _finale_yaw0, -PI, PI))
 	elif event.is_action_pressed("ui_cancel"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventMouseButton and event.pressed \
@@ -48,7 +66,7 @@ func _physics_process(delta: float) -> void:
 	_update_interactable()
 
 func _update_interactable() -> void:
-	if Dialog.active or Phone.is_open:
+	if Dialog.active or Phone.is_open or finale_mode:
 		if _near_interactable != null:
 			_near_interactable = null
 			Dialog.set_prompt("")

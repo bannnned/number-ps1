@@ -12,6 +12,15 @@ var _players := {}
 var _started := false
 var _log_accum := 0.0
 
+func silence() -> void:
+	## Полная цифровая тишина (финал сцены 13).
+	for layer_name in _players:
+		_players[layer_name].stop()
+		_players[layer_name].volume_db = -80.0
+	for layer_name in layers:
+		layers[layer_name] = 0.0
+	TestHarness.log_event("audio_silence", {})
+
 func _ready() -> void:
 	_build_players()
 	if OS.has_feature("web"):

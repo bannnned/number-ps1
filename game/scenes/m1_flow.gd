@@ -51,6 +51,9 @@ func _on_identified(id: String) -> void:
 				Phone.add_message("friend", "them", "эй. где ты. отвечай"))
 			_after(2.5, func():
 				Phone.add_message("friend", "them", "это улица твоя?"))
+			_after(8.0, func():
+				# Сцены 7–12 пропущены в прототипе среза: сразу квартира.
+				get_tree().change_scene_to_file("res://scenes/l5_flat.tscn"))
 			TestHarness.log_event("m1_flow_complete", {})
 
 func _after(sec: float, action: Callable) -> void:

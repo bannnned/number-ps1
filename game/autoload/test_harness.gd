@@ -1,4 +1,4 @@
-extends Node
+﻿extends Node
 ## Тест-харнесс: наш «Godot MCP».
 ##  - --test-scene=<id> (после --) запускает автопрогон и пишет результат в лог
 ##  - F12 = скриншот + событие в лог
@@ -51,11 +51,13 @@ const SCENE_MAP := {
 	"m0": "res://scenes/m0_greybox.tscn",
 	"m1": "res://scenes/m1_street.tscn",
 	"m2": "res://scenes/l1_party.tscn",
+	"m3": "res://scenes/l5_flat.tscn",
 }
 
 func _run_smoke_test() -> void:
 	log_event("test_begin", {"script": test_script})
-	if SCENE_MAP.has(test_script):
+	# Сцена передаётся аргументом запуска; SCENE_MAP — резервный механизм.
+	if SCENE_MAP.has(test_script) and get_tree().current_scene == null:
 		get_tree().change_scene_to_file.call_deferred(SCENE_MAP[test_script])
 	var vp_size := get_viewport().get_visible_rect().size
 	log_event("viewport", {"size": [vp_size.x, vp_size.y]})
@@ -65,6 +67,9 @@ func _run_smoke_test() -> void:
 		return
 	if test_script == "m2":
 		await _run_m2_test()
+		return
+	if test_script == "m3":
+		await _run_m3_test()
 		return
 	var player: Node3D = get_tree().get_first_node_in_group("player")
 	var ok := true
@@ -162,6 +167,48 @@ func _run_m2_test() -> void:
 			log_event("check_failed", {"what": "cannot_leave"})
 	auto_choice = -1
 	take_screenshot("m2")
+	log_event("test_end", {"status": "ok" if ok else "fail"})
+	await get_tree().create_timer(0.3).timeout
+	get_tree().quit(0 if ok else 1)
+
+## M3: финал «не обернись» — ждём начало финала, симулируем поворот, ждём тишины.
+func _run_m3_test() -> void:
+	var ok := true
+	var t0 := Time.get_ticks_msec()
+	var scene: Node = get_tree().current_scene
+	while not scene.finale_active and Time.get_ticks_msec() - t0 < 15000:
+		await get_tree().process_frame
+	if not scene.finale_active:
+		ok = false
+		log_event("check_failed", {"what": "finale_not_started"})
+	if ok:
+		var player: Node3D = get_tree().get_first_node_in_group("player")
+		if player == null:
+			ok = false
+			log_event("check_failed", {"what": "player_missing"})
+		else:
+			log_event("m3_finale_started", {"gallery": Phone.gallery.has("p13")})
+			if not Phone.gallery.has("p13"):
+				ok = false
+				log_event("check_failed", {"what": "p13_not_pushed"})
+			# ждём фазу «держись» (set_finale), затем имитируем обернуться
+			t0 = Time.get_ticks_msec()
+			while not player.finale_mode and Time.get_ticks_msec() - t0 < 20000:
+				await get_tree().process_frame
+			if not player.finale_mode:
+				ok = false
+				log_event("check_failed", {"what": "finale_mode_off"})
+			else:
+				player.rotation.y += 2.0
+				player.yaw_dev = 2.0
+				t0 = Time.get_ticks_msec()
+				while scene.finale_done == "" and Time.get_ticks_msec() - t0 < 10000:
+					await get_tree().process_frame
+				log_event("m3_finale_done", {"way": scene.finale_done})
+				if scene.finale_done != "turned":
+					ok = false
+					log_event("check_failed", {"what": "wrong_outcome"})
+	take_screenshot("m3")
 	log_event("test_end", {"status": "ok" if ok else "fail"})
 	await get_tree().create_timer(0.3).timeout
 	get_tree().quit(0 if ok else 1)
