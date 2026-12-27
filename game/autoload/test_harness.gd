@@ -204,11 +204,11 @@ func _run_m2_test() -> void:
 		if not scene.can_leave:
 			ok = false
 			log_event("check_failed", {"what": "cannot_leave"})
-		# Визуальная проверка туалета: телепорт к проёму.
+		# Визуальная проверка туалета: телепорт к проёму (север).
 		var pl: Node3D = get_tree().get_first_node_in_group("player")
 		if pl != null:
-			pl.global_position = Vector3(-8.2, 0.05, -2.7)
-			pl.look_at(Vector3(-13.4, pl.global_position.y, -2.7))
+			pl.global_position = Vector3(-4.2, 0.05, -4.0)
+			pl.look_at(Vector3(-4.2, pl.global_position.y, -7.0))
 			await get_tree().create_timer(0.5).timeout
 			take_screenshot("toilet")
 	auto_choice = -1

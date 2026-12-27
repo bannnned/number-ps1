@@ -21,14 +21,18 @@ func _flow() -> void:
 	await _wait(3.0)
 	Phone.add_message("friend", "them", "ты дома?")
 	Phone.set_choices("friend", ["да", "почти"])
+	Dialog.set_objective("Ответь другу")
 	await _wait(5.0)
 	# Сцена 2: фото ночного леса с нового аккаунта — география стала невероятной.
 	Phone.push_photo("p09")
 	await _wait(1.0)
-	await Dialog.say("", "Лес. Я в этом лесу не был.")
+	await Dialog.say("", "Лес. Ты там не был.")
 	Dialog.end()
 	await _wait(4.0)
 	Phone.push_photo("p04")
+	Dialog.set_objective("Наведи фото на местность")
+	_after(3.0, func():
+		Phone.add_message("friend", "them", "откуда это фото?"))
 	# дальше управляет _on_identified
 
 func _on_identified(id: String) -> void:
@@ -36,23 +40,26 @@ func _on_identified(id: String) -> void:
 		"p04":
 			Game.set_tension(22.0)
 			_after(2.0, func():
-				Phone.add_message("friend", "them", "откуда это фото?"))
-			_after(4.0, func():
-				await Dialog.say("", "Снято с дорожки. Встану туда, где стоял снимавший.")
-				Dialog.end()
-				Dialog.set_objective("Встань там, откуда снято фото"))
+				await Dialog.say("", "Снято с дорожки. Ты эту дорожку знаешь.")
+				Dialog.end())
 			_after(6.0, func():
-				Phone.push_photo("p05"))
+				Phone.push_photo("p05")
+				Dialog.set_objective("Наведи фото на местность"))
 		"p05":
 			Game.set_tension(42.0)
 			_after(2.0, func():
 				Phone.add_message("unknown", "them", "[фото]"))
 			_after(4.0, func():
 				Phone.push_photo("p10"))
+			_after(6.0, func():
+				await Dialog.say("", "Снова лес. На земле что-то лежит.")
+				Dialog.end())
 			_after(9.0, func():
-				Phone.push_photo("p11"))
+				Phone.push_photo("p11")
+				Dialog.set_objective("Наведи фото на местность"))
 		"p11":
 			Game.set_tension(78.0)
+			Dialog.set_objective("")
 			# «Просто долгое молчание» — гул исчезает и возвращается.
 			_after(1.0, func():
 				AudioDirector.duck(2.0, 0.05))

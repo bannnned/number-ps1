@@ -24,7 +24,7 @@ func _register_defaults() -> void:
 	register("p03", {"source": "file", "path": "res://assets/photos/ai/p03.png",
 		"note": "Промзона. Кирпич, забор, небо. Что это значит?"})
 	register("p02", {"source": "world", "functional": false,
-		"pos": Vector3(-12.4, 1.5, -2.3), "look_at": Vector3(-13.28, 1.45, -2.3),
+		"pos": Vector3(-4.15, 1.45, -5.7), "look_at": Vector3(-3.51, 1.45, -5.7),
 		"note": "Вспышка. Нацарапанная надпись. Номер кто-то начал писать и бросил."})
 	register("p01", {"source": "file", "path": "res://assets/photos/ai/p01.png",
 		"note": "Что это?.. Пол. Чего-то мокрое. Непонятно."})

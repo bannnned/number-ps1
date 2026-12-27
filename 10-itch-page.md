@@ -37,6 +37,11 @@ WASD — идти · Мышь — смотреть · Tab — телефон · 
 
 Браузер (Chrome/Firefox) или Windows. ~45 МБ.
 
+## Скриншоты
+
+Готовые кадры для страницы: `media/screenshots/` — титул, тусовка, универ,
+«это я» (улица), комната друга, финал.
+
 ## Теги
 
 horror, ps1, psychological, walking-simulator, first-person, short, atmospheric, analog-horror, story-rich, russia

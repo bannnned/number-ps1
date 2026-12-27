@@ -52,6 +52,12 @@ func _build() -> void:
 	_text_label.add_theme_font_size_override("font_size", 9)
 	vbox.add_child(_text_label)
 
+	var hint := Label.new()
+	hint.text = "пробел — далее"
+	hint.add_theme_font_size_override("font_size", 7)
+	hint.add_theme_color_override("font_color", Color(0.4, 0.43, 0.48))
+	vbox.add_child(hint)
+
 	_options = VBoxContainer.new()
 	_options.add_theme_constant_override("separation", 1)
 	vbox.add_child(_options)
@@ -119,12 +125,16 @@ func _on_prompt(text: String) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	# Выбор варианта клавишами 1..9.
-	if not _box.visible or Dialog.choices_empty():
+	if _box.visible and not Dialog.choices_empty():
+		if event is InputEventKey and event.pressed and not event.echo:
+			var key: int = event.physical_keycode
+			if key >= KEY_1 and key <= KEY_9:
+				var idx: int = key - KEY_1
+				if idx < _options.get_child_count():
+					get_viewport().set_input_as_handled()
+					_pick(idx)
 		return
-	if event is InputEventKey and event.pressed and not event.echo:
-		var key: int = event.physical_keycode
-		if key >= KEY_1 and key <= KEY_9:
-			var idx: int = key - KEY_1
-			if idx < _options.get_child_count():
-				get_viewport().set_input_as_handled()
-				_pick(idx)
+	# Пробел/Enter — промотать реплику (когда вариантов нет).
+	if _box.visible and Dialog.active and event.is_action_pressed("ui_accept"):
+		Dialog.request_skip()
+		get_viewport().set_input_as_handled()

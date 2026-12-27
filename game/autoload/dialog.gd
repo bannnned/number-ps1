@@ -9,6 +9,9 @@ signal dialog_ended
 signal prompt_changed(text: String)
 
 var active := false
+## Пробел: досрочно перейти к следующей реплике.
+var _line_skipped := false
+var _choices_open := false
 
 signal objective_changed(text: String)
 
@@ -25,23 +28,38 @@ func _ready() -> void:
 
 func say(npc_name: String, text: String, dur: float = -1.0) -> void:
 	active = true
+	_line_skipped = false
 	line_shown.emit(npc_name, text)
 	# Длительность по длине строки — длинные монологи не пролетают.
 	if dur < 0.0:
 		dur = clampf(1.2 + text.length() * 0.055, 2.2, 6.0)
-	await get_tree().create_timer(dur).timeout
+	var deadline := Time.get_ticks_msec() + int(dur * 1000.0)
+	# Ждём таймер ИЛИ пробел (промотка), с проверкой каждый кадр.
+	while Time.get_ticks_msec() < deadline and not _line_skipped:
+		await get_tree().process_frame
+	_line_skipped = false
+
+func request_skip() -> void:
+	## Пробел в диалоге без вариантов — промотать реплику.
+	if active and _choices_open == false:
+		_line_skipped = true
 
 func choose(choices: Array) -> int:
 	_current_choices = choices
+	_choices_open = true
 	choices_shown.emit(choices)
 	if TestHarness.test_mode and TestHarness.auto_choice >= 0:
 		_current_choices = []
+		_choices_open = false
 		return TestHarness.auto_choice
 	var idx: int = await choice_made
 	_current_choices = []
+	_choices_open = false
 	return idx
 
 func hide_choices() -> void:
+	_current_choices = []
+	_choices_open = false
 	choices_shown.emit([])
 
 func choices_empty() -> bool:

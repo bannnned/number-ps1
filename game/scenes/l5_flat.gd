@@ -14,6 +14,9 @@ func _ready() -> void:
 	$Bed.on_interact = _sleep
 	$Door.on_interact = _door
 	Game.set_tension(25.0)
+	Dialog.set_objective("Ложись спать")
+	if not TestHarness.test_mode:
+		_entry.call_deferred()
 	var pl: Node3D = get_tree().get_first_node_in_group("player")
 	if pl != null and pl.get("camera") != null:
 		pl.camera.fov = 58
@@ -43,6 +46,13 @@ func _make_fade() -> void:
 
 func _wait(sec: float) -> void:
 	await get_tree().create_timer(sec).timeout
+
+func _entry() -> void:
+	await _wait(1.5)
+	if finale_active:
+		return
+	await Dialog.say("", "Своя квартира. Слишком тихо.")
+	Dialog.end()
 
 func _sleep() -> void:
 	if Dialog.active or finale_active:
@@ -129,10 +139,10 @@ func _cut(way: String) -> void:
 	await _wait(2.0)
 	_end_label.text = "Позже. Другое место.\nЧей-то телефон вибрирует."
 	await _wait(3.0)
-	_end_label.text = "Знакомое фото.\nВ углу кадра — знакомый линолеум."
+	_end_label.text = "Месиво.\nВ углу кадра — твой линолеум."
 	await _wait(3.0)
 	_end_label.text = "Новое сообщение. Неизвестный аккаунт."
 	await _wait(3.0)
-	_end_label.text = "НОМЕР.\nВертикальный срез. Конец прототипа."
+	_end_label.text = "НОМЕР."
 	await _wait(3.0)
 	get_tree().quit(0)
