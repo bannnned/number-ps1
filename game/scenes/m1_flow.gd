@@ -8,6 +8,8 @@ func _ready() -> void:
 	Game.current_location = "m1_street"
 	_scale = 0.2 if TestHarness.test_mode else 1.0
 	PhotoRegistry.photo_identified.connect(_on_identified)
+	# Переход «толпа → пустота»: гул улицы приходит почти из тишины.
+	AudioDirector.duck(2.5, 0.1)
 	_flow.call_deferred()
 
 func _wait(sec: float) -> void:
@@ -47,13 +49,16 @@ func _on_identified(id: String) -> void:
 				Phone.push_photo("p11"))
 		"p11":
 			Game.set_tension(78.0)
+			# «Просто долгое молчание» — гул исчезает и возвращается.
+			_after(1.0, func():
+				AudioDirector.duck(2.0, 0.05))
 			_after(1.5, func():
 				Phone.add_message("friend", "them", "эй. где ты. отвечай"))
 			_after(2.5, func():
 				Phone.add_message("friend", "them", "это улица твоя?"))
 			_after(8.0, func():
-				# Сцены 7–12 пропущены в прототипе среза: сразу квартира.
-				get_tree().change_scene_to_file("res://scenes/l5_flat.tscn"))
+				# Сцена 8: к другу, ночёвка, утром — своя квартира.
+				get_tree().change_scene_to_file("res://scenes/l6_friend.tscn"))
 			TestHarness.log_event("m1_flow_complete", {})
 
 func _after(sec: float, action: Callable) -> void:

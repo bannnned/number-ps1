@@ -187,6 +187,7 @@ material_override = SubResource("mat_flat_ceiling")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, -1.2)
 script = ExtResource("2_npc")
 prompt_text = "лечь"
+sway = false
 
 [node name="Mesh" type="MeshInstance3D" parent="Bed"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)

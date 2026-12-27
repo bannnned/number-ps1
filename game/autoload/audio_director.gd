@@ -21,6 +21,15 @@ func silence() -> void:
 		layers[layer_name] = 0.0
 	TestHarness.log_event("audio_silence", {})
 
+var _duck_factor := 1.0
+var _duck_until_ms := 0
+
+## Краткое «молчание»: гул почти исчезает и возвращается (переходы, «это я»).
+func duck(seconds: float, floor_level: float = 0.15) -> void:
+	_duck_factor = floor_level
+	_duck_until_ms = Time.get_ticks_msec() + int(seconds * 1000)
+	TestHarness.log_event("audio_duck", {"seconds": seconds})
+
 func _ready() -> void:
 	_build_players()
 	_build_buzz()
@@ -90,6 +99,9 @@ func set_layer(layer_name: String, value: float) -> void:
 
 func _process(delta: float) -> void:
 	var t: float = Game.tension / 100.0
+	if _duck_until_ms != 0 and Time.get_ticks_msec() > _duck_until_ms:
+		_duck_until_ms = 0
+		_duck_factor = 1.0
 	# Целевые уровни: базовый «уют», который с ростом тревоги уходит в суб-бас.
 	var targets := {
 		"vent": 0.28 + 0.1 * t,
@@ -99,7 +111,8 @@ func _process(delta: float) -> void:
 		"sub": t * t * 0.55,
 	}
 	for layer_name in targets:
-		layers[layer_name] = lerpf(layers[layer_name], targets[layer_name], delta * 1.5)
+		var target: float = targets[layer_name] * _duck_factor
+		layers[layer_name] = lerpf(layers[layer_name], target, delta * 1.5)
 		var gain: float = clampf(layers[layer_name], 0.0001, 1.0)
 		_players[layer_name].volume_db = linear_to_db(gain)
 	_log_accum += delta
