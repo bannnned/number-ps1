@@ -63,25 +63,26 @@ func _on_identified(id: String) -> void:
 			# «Просто долгое молчание» — гул исчезает и возвращается.
 			_after(1.0, func():
 				AudioDirector.duck(2.0, 0.05))
-			_after(1.5, func():
-				await Dialog.say("", "Это я. Только что там стоял.")
-				Dialog.end())
-			_after(3.0, func():
-				await Dialog.say("", "Ты отправляешь фото. Жалеешь сразу.")
-				Dialog.end())
-			_after(4.0, func():
-				var c: int = await Dialog.choose(["смотри", "не открывай"])
-				Dialog.hide_choices()
-				await Dialog.say("Друг", "...")
-				Dialog.end())
-			_after(6.0, func():
-				Phone.add_message("friend", "them", "эй. где ты. отвечай"))
-			_after(7.0, func():
-				Phone.add_message("friend", "them", "это улица твоя?"))
-			_after(10.0, func():
-				# Сцена 8: к другу, ночёвка, утром — своя квартира.
-				get_tree().change_scene_to_file("res://scenes/l6_friend.tscn"))
+			_serial_p11.call_deferred()
 			TestHarness.log_event("m1_flow_complete", {})
+
+## Сериализованная кульминация: реплики и выбор не перебивают друг друга.
+func _serial_p11() -> void:
+	await _wait(1.5)
+	await Dialog.say("", "Это я. Только что там стоял.")
+	Dialog.end()
+	await _wait(1.5)
+	await Dialog.say("", "Ты отправляешь фото. Жалеешь сразу.")
+	Dialog.end()
+	var c: int = await Dialog.choose(["смотри", "не открывай"])
+	Dialog.hide_choices()
+	await Dialog.say("Друг", "...")
+	Dialog.end()
+	Phone.add_message("friend", "them", "эй. где ты. отвечай")
+	Phone.add_message("friend", "them", "это улица твоя?")
+	await _wait(4.0)
+	# Сцена 8: к другу, ночёвка, утром — своя квартира.
+	get_tree().change_scene_to_file("res://scenes/l6_friend.tscn")
 
 func _after(sec: float, action: Callable) -> void:
 	await _wait(sec)

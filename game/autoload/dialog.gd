@@ -22,6 +22,15 @@ func set_objective(text: String) -> void:
 	objective = text
 	objective_changed.emit(text)
 
+## Сброс состояния перед новым прохождением (эпилог → меню).
+func reset_run() -> void:
+	Phone.reset_run()
+	PhotoRegistry.reset_run()
+	AudioDirector.silence()
+	AudioDirector.set_layer_bulk({"vent": 0.0, "fridge": 0.0, "street": 0.0, "pc": 0.0, "music": 0.0, "crowd": 0.0, "sub": 0.0})
+	objective = ""
+	objective_changed.emit("")
+
 func _ready() -> void:
 	add_child(preload("res://ui/dialog/dialog_ui.gd").new())
 	add_child(preload("res://ui/objective/objective_label.gd").new())
@@ -69,6 +78,9 @@ var _current_choices: Array = []
 ## (заполняется в choose)
 
 func end() -> void:
+	# Пока открыт выбор — диалог нельзя закрыть (гонки параллельных цепочек).
+	if _choices_open:
+		return
 	active = false
 	dialog_ended.emit()
 

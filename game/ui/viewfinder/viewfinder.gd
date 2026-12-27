@@ -91,16 +91,22 @@ func _process(delta: float) -> void:
 	if cam == null:
 		return
 	var res: Dictionary = PhotoRegistry.evaluate(cam.global_transform)
-	# Наводка: рамка теплеет в верную сторону (после задержки, если включена)
+	# Наводка: рамка теплеет в верную сторону (после задержки, если включена).
 	var warmth: float = res.get("warmth", 0.0) if (Settings.hints_enabled and _open_time > HINT_DELAY) else 0.0
+	# Дистанция имеет значение: «правильное направление» издалека не греет.
+	warmth *= clampf(1.0 - (res.get("dist", 10.0) - 1.5) / 8.0, 0.0, 1.0)
 	var cold := Color(0.8, 0.85, 0.9, 0.9)
 	var warm := Color(1.0, 0.55, 0.25, 0.9)
 	_frame_style.border_color = cold.lerp(warm, warmth)
+	if res.get("dist", 10.0) < 4.0 and warmth > 0.1:
+		_hint.text = "Теплее. Совсем рядом."
+	elif Settings.hints_enabled and _open_time > HINT_DELAY:
+		_hint.text = "Тепло. Ищи точку, откуда сделано фото."
 	if res.get("matched", false):
 		_matched = true
 		_flash.visible = true
 		_frame_style.border_color = Color(0.5, 1.0, 0.6, 1.0)
 		TestHarness.log_event("match_flash", {"photo": _photo_id})
-		await get_tree().create_timer(1.4).timeout
-		close()
+		# Сначала уведомляем телефон (он восстановит свой UI), потом закрываемся.
 		finished.emit(true)
+		close()

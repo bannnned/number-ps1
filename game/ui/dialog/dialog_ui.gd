@@ -64,7 +64,7 @@ func _build() -> void:
 
 	_prompt = Label.new()
 	_prompt.text = ""
-	_prompt.position = Vector2(96, 226)
+	_prompt.position = Vector2(130, 220)
 	_prompt.add_theme_font_size_override("font_size", 9)
 	_prompt.add_theme_color_override("font_color", Color(1, 1, 0.8))
 	add_child(_prompt)

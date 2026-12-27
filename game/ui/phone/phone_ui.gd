@@ -23,6 +23,16 @@ var _current_thread := "friend"
 var _current_photo := ""
 var _viewfinder: CanvasLayer
 var _photo_zoom := 1.0
+var _th_friend_btn: Button
+var _th_unknown_btn: Button
+
+## Переключение чата: Друг / Неизвестный аккаунт.
+func _switch_thread(thread_id: String) -> void:
+	if _current_thread == thread_id:
+		return
+	_current_thread = thread_id
+	_show_tab("chat")
+	TestHarness.log_event("chat_opened", {"thread": thread_id})
 
 func _ready() -> void:
 	layer = 20
@@ -66,7 +76,7 @@ func _build() -> void:
 	# Уведомление о вибрации
 	_notify = Label.new()
 	_notify.text = "Телефон вибрирует [Tab]"
-	_notify.position = Vector2(70, 224)
+	_notify.position = Vector2(150, 228)
 	_notify.add_theme_font_size_override("font_size", 8)
 	_notify.add_theme_color_override("font_color", Color(0.95, 0.95, 0.7))
 	_root.add_child(_notify)
@@ -97,6 +107,26 @@ func _build() -> void:
 	_status.add_theme_font_size_override("font_size", 7)
 	_status.add_theme_color_override("font_color", Color(0.6, 0.65, 0.7))
 	_screen.add_child(_status)
+
+	# Строка переключения чатов (правее заголовка)
+	var th_friend := Button.new()
+	th_friend.text = "Друг"
+	th_friend.position = Vector2(146, 10)
+	th_friend.size = Vector2(40, 13)
+	th_friend.add_theme_font_size_override("font_size", 7)
+	th_friend.add_theme_stylebox_override("normal", _style(Color(0.1, 0.11, 0.13), Color(0.3, 0.32, 0.36), 2))
+	th_friend.pressed.connect(func(): _switch_thread("friend"))
+	_screen.add_child(th_friend)
+	var th_unknown := Button.new()
+	th_unknown.text = "Неизвестный"
+	th_unknown.position = Vector2(188, 10)
+	th_unknown.size = Vector2(42, 13)
+	th_unknown.add_theme_font_size_override("font_size", 7)
+	th_unknown.add_theme_stylebox_override("normal", _style(Color(0.1, 0.11, 0.13), Color(0.3, 0.32, 0.36), 2))
+	th_unknown.pressed.connect(func(): _switch_thread("unknown"))
+	_screen.add_child(th_unknown)
+	_th_friend_btn = th_friend
+	_th_unknown_btn = th_unknown
 
 	# Заголовок
 	_header = Label.new()
@@ -229,6 +259,9 @@ func _show_tab(tab: String) -> void:
 		_refresh_gallery()
 
 func _refresh_chat() -> void:
+	if _th_unknown_btn != null:
+		var pending: bool = Phone.threads.get("unknown", {}).get("choices", []).size() > 0
+		_th_unknown_btn.text = "Неизвестный •" if pending else "Неизвестный"
 	if not _chat_scroll.visible:
 		return
 	for c in _chat_vbox.get_children():
@@ -301,6 +334,11 @@ func _on_phone_opened() -> void:
 	_notify.visible = false
 	var now := Time.get_time_dict_from_system()
 	_status.text = "%02d:%02d              signal ▮▮▮   87%%" % [now["hour"], now["minute"]]
+	# Автооткрытие чата с ожидающим выбором — иначе игрок его не найдёт.
+	if Phone.threads.get("unknown", {}).get("choices", []).size() > 0:
+		_current_thread = "unknown"
+	else:
+		_current_thread = "friend"
 	_show_tab("chat")
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 

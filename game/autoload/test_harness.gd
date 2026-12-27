@@ -26,8 +26,12 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute("user://logs")
 	DirAccess.make_dir_recursive_absolute(SHOT_DIR)
 	_log_file = FileAccess.open(LOG_PATH, FileAccess.WRITE)
+	# Дебаг-оверлей и dev-клавиши — только в dev-сборках (в релизе чистый экран).
+	if OS.has_feature("release"):
+		_overlay_visible = false
 	log_event("session_start", {"args": args, "test_mode": test_mode, "test_script": test_script})
 	_make_overlay()
+	_overlay_layer.visible = _overlay_visible
 	if test_mode:
 		_run_smoke_test.call_deferred()
 
@@ -333,6 +337,8 @@ func _run_m6_test() -> void:
 	get_tree().quit(0 if ok else 1)
 
 func _input(event: InputEvent) -> void:
+	if OS.has_feature("release"):
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:
 			KEY_F12:

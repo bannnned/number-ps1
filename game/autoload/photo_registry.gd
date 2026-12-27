@@ -15,6 +15,11 @@ var active_photo := ""
 
 var _textures := {}
 
+## Сброс перед новым прохождением.
+func reset_run() -> void:
+	identified.clear()
+	active_photo = ""
+
 func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(CACHE_DIR)
 	_register_defaults()

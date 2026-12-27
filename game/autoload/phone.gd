@@ -38,6 +38,14 @@ func set_choices(thread_id: String, choices: Array) -> void:
 func mark_read() -> void:
 	unread_pushes = 0
 
+func reset_run() -> void:
+	gallery.clear()
+	threads.clear()
+	threads["friend"] = {"name": "Друг", "messages": [], "choices": []}
+	threads["unknown"] = {"name": "Неизвестный аккаунт", "messages": [], "choices": []}
+	unread_pushes = 0
+	is_open = false
+
 func toggle() -> void:
 	is_open = not is_open
 	if is_open:

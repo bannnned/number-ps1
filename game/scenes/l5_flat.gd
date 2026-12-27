@@ -145,4 +145,6 @@ func _cut(way: String) -> void:
 	await _wait(3.0)
 	_end_label.text = "НОМЕР."
 	await _wait(3.0)
-	get_tree().quit(0)
+	# Эпилог замыкается: сброс и возврат на титул.
+	Game.reset_run()
+	get_tree().change_scene_to_file.call_deferred("res://scenes/menu.tscn")
