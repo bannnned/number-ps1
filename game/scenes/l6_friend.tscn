@@ -1,10 +1,11 @@
-[gd_scene load_steps=22 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://scenes/l6_friend.gd" id="1_flow"]
 [ext_resource type="Script" path="res://scenes/npc.gd" id="2_npc"]
 [ext_resource type="Shader" path="res://shaders/psx_vertex.gdshader" id="3_psx"]
 [ext_resource type="Shader" path="res://shaders/dither_post.gdshader" id="4_post"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="5_player"]
+[ext_resource type="PackedScene" path="res://assets/characters/friend.glb" id="6_friend"]
 
 [sub_resource type="ShaderMaterial" id="mat_floor"]
 shader = ExtResource("3_psx")
@@ -73,8 +74,8 @@ shader = ExtResource("3_psx")
 shader_parameter/albedo_color = Color(0.75, 0.62, 0.5, 1)
 
 [sub_resource type="CapsuleShape3D" id="shape_npc"]
-radius = 0.35
-height = 1.8
+radius = 0.27
+height = 1.6
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -183,21 +184,14 @@ material_override = SubResource("mat_tv")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, -0.8)
 script = ExtResource("2_npc")
 npc_name = "Друг"
+variant = "friend"
 
 [node name="Visual" type="Node3D" parent="Friend"]
 
-[node name="Body" type="MeshInstance3D" parent="Friend/Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
-mesh = SubResource("mesh_capsule")
-material_override = SubResource("mat_npc")
-
-[node name="Head" type="MeshInstance3D" parent="Friend/Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
-mesh = SubResource("mesh_head")
-material_override = SubResource("mat_head")
+[node name="Model" parent="Friend/Visual" instance=ExtResource("6_friend")]
 
 [node name="Collision" type="CollisionShape3D" parent="Friend"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.775, 0)
 shape = SubResource("shape_npc")
 
 [node name="Player" parent="." instance=ExtResource("5_player")]

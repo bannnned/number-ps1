@@ -1,4 +1,4 @@
-﻿extends Node
+extends Node
 ## Тест-харнесс: наш «Godot MCP».
 ##  - --test-scene=<id> (после --) запускает автопрогон и пишет результат в лог
 ##  - F12 = скриншот + событие в лог
@@ -175,6 +175,13 @@ func _run_m2_test() -> void:
 		if not scene.can_leave:
 			ok = false
 			log_event("check_failed", {"what": "cannot_leave"})
+		# Визуальная проверка туалета: телепорт к дверному проёму.
+		var pl: Node3D = get_tree().get_first_node_in_group("player")
+		if pl != null:
+			pl.global_position = Vector3(-6.2, 0.05, -2.8)
+			pl.look_at(Vector3(-10.4, pl.global_position.y, -2.8))
+			await get_tree().create_timer(0.5).timeout
+			take_screenshot("toilet")
 	auto_choice = -1
 	take_screenshot("m2")
 	log_event("test_end", {"status": "ok" if ok else "fail"})

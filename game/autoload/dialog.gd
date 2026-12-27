@@ -1,6 +1,6 @@
 extends Node
-## Диалоги: реплики с субтитрами + выборы. Используется NPC-сценами.
-## say() awaitable; choose() ждёт клик игрока по варианту.
+## Диалоги: реплики с субтитрами + выборы. Пока Dialog.active — игрок заморожен
+## (Скайрим-стиль), курсор освобождён для тыканья вариантов.
 
 signal line_shown(npc_name: String, text: String)
 signal choices_shown(choices: Array)
@@ -19,14 +19,23 @@ func say(npc_name: String, text: String, dur: float = 2.2) -> void:
 	await get_tree().create_timer(dur).timeout
 
 func choose(choices: Array) -> int:
+	_current_choices = choices
 	choices_shown.emit(choices)
 	if TestHarness.test_mode and TestHarness.auto_choice >= 0:
+		_current_choices = []
 		return TestHarness.auto_choice
 	var idx: int = await choice_made
+	_current_choices = []
 	return idx
 
 func hide_choices() -> void:
 	choices_shown.emit([])
+
+func choices_empty() -> bool:
+	return _current_choices.is_empty()
+
+var _current_choices: Array = []
+## (заполняется в choose)
 
 func end() -> void:
 	active = false

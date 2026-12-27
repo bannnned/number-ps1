@@ -20,6 +20,18 @@ func _ready() -> void:
 	Phone.choice_sent.connect(_on_choice_sent)
 	Game.set_tension(6.0)
 	TestHarness.log_event("scene_entered", {"scene": "l1_party"})
+	_toilet_light = $ToiletLight
+
+func _process(_delta: float) -> void:
+	# Мигающая лампочка в туалете.
+	if _toilet_light != null:
+		var t := Time.get_ticks_msec() / 1000.0
+		var flicker := 0.3 + 0.15 * sin(t * 13.0) + 0.1 * sin(t * 31.0)
+		if fmod(t, 7.0) < 0.12:
+			flicker = 0.02
+		_toilet_light.light_energy = maxf(flicker, 0.02)
+
+var _toilet_light: OmniLight3D
 
 func _wait(sec: float) -> void:
 	await get_tree().create_timer(sec).timeout

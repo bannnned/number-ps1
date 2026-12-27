@@ -23,8 +23,9 @@ func _register_defaults() -> void:
 	# Атмосферные (файлы) и функциональные (мир) фото. Локации M1: m1_street.
 	register("p03", {"source": "file", "path": "res://assets/photos/ai/p03.png",
 		"note": "Промзона. Кирпич, забор, небо. Что это значит?"})
-	register("p02", {"source": "file", "path": "res://assets/photos/ai/p02.png",
-		"note": "Надпись на стене туалета. Кто-то должен написать."})
+	register("p02", {"source": "world", "functional": false,
+		"pos": Vector3(-6.4, 1.5, -2.8), "look_at": Vector3(-10.3, 1.5, -2.8),
+		"note": "Надпись в туалете. Номер кто-то начал писать и бросил."})
 	register("p01", {"source": "file", "path": "res://assets/photos/ai/p01.png",
 		"note": "Что это?.. Пол. Чего-то мокрое. Непонятно."})
 	register("p09", {"source": "file", "path": "res://assets/photos/ai/p09.png",

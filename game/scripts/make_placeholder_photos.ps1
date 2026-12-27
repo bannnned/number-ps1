@@ -163,6 +163,27 @@ $g.Dispose()
 Add-NoiseFlash $bmp 11 24 260 200 620 0.5 0.5
 Save $bmp "p03.png"
 
+# --- inscription: надпись на стене туалета (текстура для мира) -----------
+$bmp = New-Object System.Drawing.Bitmap($W, $H)
+$g = [System.Drawing.Graphics]::FromImage($bmp)
+$g.Clear([System.Drawing.Color]::FromArgb(255, 108, 104, 94))
+$r5 = New-Object System.Random(33)
+for ($k = 0; $k -lt 50; $k++) {
+  $x = $r5.Next($W); $y = $r5.Next($H); $s = $r5.Next(6, 50)
+  $shade = 92 + $r5.Next(40)
+  $br = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(150, $shade, $shade, ($shade - 8)))
+  $g.FillEllipse($br, $x, $y, $s, $s * 0.7)
+  $br.Dispose()
+}
+$font = New-Object System.Drawing.Font("Arial", 42, [System.Drawing.FontStyle]::Bold)
+$brush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 24, 24, 26))
+$g.DrawString("НАПИШИ, ЕСЛИ ТЫ", $font, $brush, 60, 100)
+$g.DrawString("ДОЛБОЁБ@", $font, $brush, 60, 175)
+$g.DrawString("8-926-13__", $font, $brush, 60, 250)
+$g.Dispose()
+Add-NoiseFlash $bmp 9 14 320 200 620 0.35 0.4
+Save $bmp "inscription.png"
+
 Write-Host "DONE"
 
 

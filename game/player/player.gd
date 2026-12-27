@@ -1,4 +1,4 @@
-﻿extends CharacterBody3D
+extends CharacterBody3D
 ## Игрок: WASD + мышь. Head bob выключен (укачивание), FOV 70, спринт по Shift.
 
 const WALK_SPEED := 3.2
@@ -32,7 +32,7 @@ func _ready() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not Dialog.active:
 		var sens := MOUSE_SENSITIVITY * (0.35 if finale_mode else 1.0)
 		rotate_y(-event.relative.x * sens)
 		_pitch = clampf(_pitch - event.relative.y * MOUSE_SENSITIVITY, -MAX_PITCH, MAX_PITCH)
@@ -51,6 +51,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		_near_interactable.interact(self)
 
 func _physics_process(delta: float) -> void:
+	if Dialog.active:
+		# Диалог по-скайримски: игрок стоит и слушает.
+		velocity.x = 0.0
+		velocity.z = 0.0
+		if is_on_floor():
+			velocity.y = 0.0
+		else:
+			velocity.y -= 9.8 * delta
+		move_and_slide()
+		_update_interactable()
+		return
 	var input_vec := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var dir := basis * Vector3(input_vec.x, 0.0, input_vec.y)
 	if dir.length_squared() > 0.0:
