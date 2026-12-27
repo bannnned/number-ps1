@@ -82,7 +82,14 @@ func _layer_stream(layer_name: String, fallback: AudioStream) -> AudioStream:
 		var s: AudioStream = load(path)
 		if s != null:
 			_make_loop(s)
+			TestHarness.log_event("sfx_file", {
+				"layer": layer_name, "path": path, "ok": true,
+				"class": s.get_class(), "length": s.get_length(),
+			})
 			return s
+	TestHarness.log_event("sfx_file", {
+		"layer": layer_name, "path": path, "ok": false, "class": "synth",
+	})
 	push_warning("AudioDirector: нет файла для слоя «%s» — включаю синтез" % layer_name)
 	return fallback
 

@@ -11,6 +11,8 @@ var _step_player: AudioStreamPlayer
 var _step_accum := 0.0
 var _step_stream_a: AudioStream = null
 var _step_stream_b: AudioStream = null
+## Микро-жизнь головы: дыхание и едва заметные повороты (твоя правка №1).
+var _sway_t := 0.0
 
 @onready var camera: Camera3D = $Camera3D
 
@@ -22,6 +24,8 @@ var _near_interactable: Node = null
 var finale_mode := false
 var yaw_dev := 0.0
 var _finale_yaw0 := 0.0
+## Предмет в руке (бутылка): E бросает.
+var held_prop: RigidBody3D = null
 
 func set_finale(on: bool) -> void:
 	finale_mode = on
@@ -92,9 +96,19 @@ func _unhandled_input(event: InputEvent) -> void:
 			and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED \
 			and not TestHarness.test_mode:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	elif event.is_action_pressed("interact") and _near_interactable != null \
-			and not Dialog.active and not Phone.is_open:
-		_near_interactable.interact(self)
+	elif event.is_action_pressed("interact"):
+		# Сначала бросок, если что-то в руке.
+		if held_prop != null and is_instance_valid(held_prop):
+			held_prop.throw(self)
+			held_prop = null
+		elif _near_interactable != null and not Dialog.active and not Phone.is_open:
+			var node: Node = _near_interactable
+			node.interact(self)
+			# Бутылка сообщила, что теперь в руке.
+			if is_instance_valid(node) and node.get("held") == true:
+				held_prop = node
+				_near_interactable = null
+				Dialog.set_prompt("")
 
 func _physics_process(delta: float) -> void:
 	if Dialog.active:
@@ -122,6 +136,21 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	_update_interactable()
 	_update_steps(delta)
+	_update_head_life(delta)
+
+## Дыхание и микро-повороты головы: амплитуды крошечные, заметно только «живостью».
+func _update_head_life(delta: float) -> void:
+	_sway_t += delta
+	var moving := sqrt(velocity.x * velocity.x + velocity.z * velocity.z) > 0.4
+	if Dialog.active or Phone.is_open:
+		return
+	var breathe := sin(_sway_t * 1.3) * 0.006
+	var sway := sin(_sway_t * 0.6) * 0.004
+	var drift := sin(_sway_t * 0.23) * 0.0025
+	camera.position.y = 1.6 + breathe + (absf(sin(_sway_t * 8.0)) * 0.012 if moving else 0.0)
+	camera.rotation.z = sway
+	if not moving:
+		camera.rotation.y = wrapf(rotation.y, -PI, PI) * 0.0 + drift * 0.6
 
 func _update_steps(delta: float) -> void:
 	if not is_on_floor():

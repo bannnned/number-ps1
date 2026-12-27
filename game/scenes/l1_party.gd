@@ -211,6 +211,10 @@ func _leave() -> void:
 	Dialog.end()
 	for n in [$Npc1, $Npc2, $Npc3, $Npc4, $Npc5]:
 		n.focus_on($Door, 0.5)
+	# Дверь распахивается — уход.
+	var door_tween := create_tween()
+	door_tween.tween_property($PropDoor, "rotation:y", $PropDoor.rotation.y - 1.1, 0.5)
+	await door_tween.finished
 	Game.set_tension(15.0)
 	TestHarness.log_event("party_left", {})
 	get_tree().change_scene_to_file.call_deferred("res://scenes/l3_uni.tscn")

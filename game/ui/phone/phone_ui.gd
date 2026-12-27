@@ -25,6 +25,7 @@ var _viewfinder: CanvasLayer
 var _photo_zoom := 1.0
 var _th_friend_btn: Button
 var _th_unknown_btn: Button
+var _input_bar: Panel
 
 ## Переключение чата: Друг / Неизвестный аккаунт.
 func _switch_thread(thread_id: String) -> void:
@@ -76,7 +77,7 @@ func _build() -> void:
 	# Уведомление о вибрации
 	_notify = Label.new()
 	_notify.text = "Телефон вибрирует [Tab]"
-	_notify.position = Vector2(150, 228)
+	_notify.position = Vector2(196, 4)
 	_notify.add_theme_font_size_override("font_size", 8)
 	_notify.add_theme_color_override("font_color", Color(0.95, 0.95, 0.7))
 	_root.add_child(_notify)
@@ -95,7 +96,7 @@ func _build() -> void:
 	_screen.size = Vector2(232, 212)
 	_body.add_child(_screen)
 	var screen_bg := Panel.new()
-	screen_bg.add_theme_stylebox_override("panel", _style(Color(0.02, 0.03, 0.05), Color(0.25, 0.27, 0.3), 3))
+	screen_bg.add_theme_stylebox_override("panel", _style(Color(0.043, 0.078, 0.102), Color(0.25, 0.27, 0.3), 3))
 	screen_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	screen_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_screen.add_child(screen_bg)
@@ -141,17 +142,37 @@ func _build() -> void:
 	# Чат
 	_chat_scroll = ScrollContainer.new()
 	_chat_scroll.position = Vector2(4, content_top)
-	_chat_scroll.size = Vector2(224, content_h)
+	_chat_scroll.size = Vector2(224, content_h - 26)
 	_chat_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_screen.add_child(_chat_scroll)
 	_chat_vbox = VBoxContainer.new()
 	_chat_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_chat_vbox.add_theme_constant_override("separation", 2)
+	_chat_vbox.add_theme_constant_override("separation", 3)
 	_chat_scroll.add_child(_chat_vbox)
 
+	# Поле «Сообщение…» (андроид-стиль, декоративное)
+	_input_bar = Panel.new()
+	_input_bar.add_theme_stylebox_override("panel", _style(Color(0.165, 0.224, 0.259), Color(0.25, 0.3, 0.33), 10))
+	_input_bar.position = Vector2(4, content_top + content_h - 24)
+	_input_bar.size = Vector2(224, 20)
+	_screen.add_child(_input_bar)
+	var input_label := Label.new()
+	input_label.text = "Сообщение"
+	input_label.position = Vector2(8, 4)
+	input_label.add_theme_font_size_override("font_size", 8)
+	input_label.add_theme_color_override("font_color", Color(0.55, 0.6, 0.62))
+	_input_bar.add_child(input_label)
+	var send_btn := Button.new()
+	send_btn.text = "▶"
+	send_btn.position = Vector2(198, 2)
+	send_btn.size = Vector2(16, 16)
+	send_btn.add_theme_font_size_override("font_size", 7)
+	send_btn.add_theme_stylebox_override("normal", _style(Color(0.0, 0.36, 0.29), Color(0.0, 0.45, 0.37), 8))
+	_input_bar.add_child(send_btn)
+
 	_choices_hbox = HBoxContainer.new()
-	_choices_hbox.position = Vector2(4, content_top + content_h + 2)
-	_choices_hbox.size = Vector2(224, 16)
+	_choices_hbox.position = Vector2(4, content_top + content_h - 46)
+	_choices_hbox.size = Vector2(224, 18)
 	_screen.add_child(_choices_hbox)
 
 	# Галерея
@@ -211,38 +232,43 @@ func _tab_button(text: String, on_press: Callable) -> Button:
 	b.text = text
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.add_theme_font_size_override("font_size", 8)
-	b.add_theme_stylebox_override("normal", _style(Color(0.1, 0.11, 0.13), Color(0.3, 0.32, 0.36), 3))
-	b.add_theme_stylebox_override("hover", _style(Color(0.16, 0.17, 0.2), Color(0.45, 0.5, 0.55), 3))
+	b.add_theme_stylebox_override("normal", _style(Color(0.078, 0.086, 0.098), Color(0.3, 0.32, 0.36), 8))
+	b.add_theme_stylebox_override("hover", _style(Color(0.13, 0.14, 0.16), Color(0.45, 0.5, 0.55), 8))
 	b.pressed.connect(on_press)
 	return b
 
-## Пузырь чата: свои справа (синие), чужие слева (серые).
+## Пузырь чата в стиле Android-мессенджера: свои — зелёные справа, чужие — серые слева.
 func _bubble(from: String, text: String) -> Control:
 	var row := HBoxContainer.new()
 	var bubble := PanelContainer.new()
 	var mine := from == "me"
 	var s := _style(
-		Color(0.16, 0.2, 0.32, 0.95) if mine else Color(0.13, 0.14, 0.16, 0.95),
-		Color(0.3, 0.4, 0.6) if mine else Color(0.28, 0.3, 0.33), 4)
-	s.content_margin_left = 4
-	s.content_margin_right = 4
-	s.content_margin_top = 2
-	s.content_margin_bottom = 2
+		Color(0.0, 0.36, 0.29, 0.97) if mine else Color(0.125, 0.173, 0.2, 0.97),
+		Color(0.0, 0.45, 0.37, 0.6) if mine else Color(0.22, 0.26, 0.29, 0.6), 9)
+	if mine:
+		s.corner_radius_bottom_right = 2
+	else:
+		s.corner_radius_bottom_left = 2
+	s.content_margin_left = 5
+	s.content_margin_right = 5
+	s.content_margin_top = 3
+	s.content_margin_bottom = 3
 	bubble.add_theme_stylebox_override("panel", s)
 	var l := Label.new()
 	l.text = text
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size = Vector2(120, 0)
+	l.custom_minimum_size = Vector2(110, 0)
 	l.add_theme_font_size_override("font_size", 8)
+	l.add_theme_color_override("font_color", Color(0.91, 0.93, 0.92))
 	bubble.add_child(l)
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if mine:
-		row.add_child(Control.new())  # распорка слева
+		row.add_child(spacer)
 		row.add_child(bubble)
-		bubble.size_flags_horizontal = Control.SIZE_SHRINK_END
 	else:
 		row.add_child(bubble)
-		row.add_child(Control.new())
-		bubble.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		row.add_child(spacer)
 	return row
 
 # --- Состояния экранов -------------------------------------------------

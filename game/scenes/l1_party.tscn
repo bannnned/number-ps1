@@ -24,6 +24,7 @@
 [ext_resource type="PackedScene" path="res://assets/props/l1_bottle_green.glb" id="22_bgreen"]
 [ext_resource type="PackedScene" path="res://assets/props/l1_bottle_dark.glb" id="23_bdark"]
 [ext_resource type="PackedScene" path="res://assets/props/l1_can.glb" id="24_can"]
+[ext_resource type="Script" path="res://objects/prop_bottle.gd" id="25_bottleprop"]
 
 [sub_resource type="ShaderMaterial" id="mat_floor"]
 shader = ExtResource("3_psx")
@@ -530,20 +531,23 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.55, 0.225, 3.3)
 mesh = SubResource("mesh_coffeetable")
 material_override = SubResource("mat_table")
 
-[node name="Bottle1" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.75, 0.57, 3.2)
-mesh = SubResource("mesh_bottle")
-material_override = SubResource("mat_bottle")
+[node name="Bottle1" type="RigidBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.75, 0.45, 3.2)
+script = ExtResource("25_bottleprop")
 
-[node name="Bottle2" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4, 0.57, 3.4)
-mesh = SubResource("mesh_bottle")
-material_override = SubResource("mat_bottle")
+[node name="Model" parent="Bottle1" instance=ExtResource("22_bgreen")]
 
-[node name="Bottle3" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0.57, 3.15)
-mesh = SubResource("mesh_bottle")
-material_override = SubResource("mat_bottle")
+[node name="Bottle2" type="RigidBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4, 0.45, 3.4)
+script = ExtResource("25_bottleprop")
+
+[node name="Model" parent="Bottle2" instance=ExtResource("23_bdark")]
+
+[node name="Bottle3" type="RigidBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0.45, 3.15)
+script = ExtResource("25_bottleprop")
+
+[node name="Model" parent="Bottle3" instance=ExtResource("22_bgreen")]
 
 [node name="KitchenTable" type="StaticBody3D" parent="."]
 
@@ -556,25 +560,29 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.7, 0.375, 3)
 mesh = SubResource("mesh_kitchentable")
 material_override = SubResource("mat_table")
 
-[node name="Bottle4" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.05, 0.87, 2.9)
-mesh = SubResource("mesh_bottle")
-material_override = SubResource("mat_bottle")
+[node name="Bottle4" type="RigidBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.05, 0.75, 2.9)
+script = ExtResource("25_bottleprop")
 
-[node name="Bottle5" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0.87, 2.95)
-mesh = SubResource("mesh_bottle")
-material_override = SubResource("mat_bottle")
+[node name="Model" parent="Bottle4" instance=ExtResource("23_bdark")]
 
-[node name="Bottle6" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1, 0.87, 2.9)
-mesh = SubResource("mesh_bottle")
-material_override = SubResource("mat_bottle")
+[node name="Bottle5" type="RigidBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0.75, 2.95)
+script = ExtResource("25_bottleprop")
 
-[node name="Bottle7" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 0.87, 3.15)
-mesh = SubResource("mesh_bottle")
-material_override = SubResource("mat_bottle")
+[node name="Model" parent="Bottle5" instance=ExtResource("22_bgreen")]
+
+[node name="Bottle6" type="RigidBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1, 0.75, 2.9)
+script = ExtResource("25_bottleprop")
+
+[node name="Model" parent="Bottle6" instance=ExtResource("23_bdark")]
+
+[node name="Bottle7" type="RigidBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 0.75, 3.15)
+script = ExtResource("25_bottleprop")
+
+[node name="Model" parent="Bottle7" instance=ExtResource("22_bgreen")]
 
 [node name="Fridge" type="StaticBody3D" parent="."]
 
@@ -813,32 +821,59 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 0, 4.2)
 [node name="PropBag3" parent="." instance=ExtResource("21_bag")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 0, -4.15)
 
-[node name="PropBottle1" parent="." instance=ExtResource("22_bgreen")]
+[node name="FloorBottle1" type="RigidBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.75, 0, 3.2)
+script = ExtResource("25_bottleprop")
 
-[node name="PropBottle2" parent="." instance=ExtResource("23_bdark")]
+[node name="Model" parent="FloorBottle1" instance=ExtResource("22_bgreen")]
+
+[node name="FloorBottle2" type="RigidBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4, 0, 3.4)
+script = ExtResource("25_bottleprop")
 
-[node name="PropBottle3" parent="." instance=ExtResource("22_bgreen")]
+[node name="Model" parent="FloorBottle2" instance=ExtResource("23_bdark")]
+
+[node name="FloorBottle3" type="RigidBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0, 3.15)
+script = ExtResource("25_bottleprop")
 
-[node name="PropBottle4" parent="." instance=ExtResource("22_bgreen")]
+[node name="Model" parent="FloorBottle3" instance=ExtResource("22_bgreen")]
+
+[node name="FloorBottle4" type="RigidBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.05, 0, 2.9)
+script = ExtResource("25_bottleprop")
 
-[node name="PropBottle5" parent="." instance=ExtResource("23_bdark")]
+[node name="Model" parent="FloorBottle4" instance=ExtResource("22_bgreen")]
+
+[node name="FloorBottle5" type="RigidBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0, 2.95)
+script = ExtResource("25_bottleprop")
 
-[node name="PropBottle6" parent="." instance=ExtResource("22_bgreen")]
+[node name="Model" parent="FloorBottle5" instance=ExtResource("23_bdark")]
+
+[node name="FloorBottle6" type="RigidBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1, 0, 2.9)
+script = ExtResource("25_bottleprop")
 
-[node name="PropBottle7" parent="." instance=ExtResource("23_bdark")]
+[node name="Model" parent="FloorBottle6" instance=ExtResource("22_bgreen")]
+
+[node name="FloorBottle7" type="RigidBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 0, 3.15)
+script = ExtResource("25_bottleprop")
 
-[node name="PropBottle8" parent="." instance=ExtResource("23_bdark")]
+[node name="Model" parent="FloorBottle7" instance=ExtResource("23_bdark")]
+
+[node name="FloorBottle8" type="RigidBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0, 0.4)
+script = ExtResource("25_bottleprop")
 
-[node name="PropBottle9" parent="." instance=ExtResource("22_bgreen")]
+[node name="Model" parent="FloorBottle8" instance=ExtResource("23_bdark")]
+
+[node name="FloorBottle9" type="RigidBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 0, 3.2)
+script = ExtResource("25_bottleprop")
+
+[node name="Model" parent="FloorBottle9" instance=ExtResource("22_bgreen")]
 
 [node name="PropBottle10" parent="." instance=ExtResource("22_bgreen")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0, 1.1)
