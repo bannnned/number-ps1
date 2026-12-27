@@ -1,4 +1,4 @@
-[gd_scene load_steps=41 format=3]
+[gd_scene load_steps=46 format=3]
 
 [ext_resource type="Script" path="res://scenes/m1_flow.gd" id="1_flow"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="2_player"]
@@ -48,9 +48,7 @@ shader_parameter/albedo_color = Color(0.9, 0.85, 0.6, 1)
 shader_parameter/emission = 1.4
 
 [sub_resource type="BoxMesh" id="mesh_window"]
-size = Vector3(0.2, 1.4, 1.2)
-
-[sub_resource type="ShaderMaterial" id="mat_shop"]
+size = Vector3(0.2, 1.4, 1.2)[sub_resource type="ShaderMaterial" id="mat_shop"]
 shader = ExtResource("3_psx")
 shader_parameter/albedo_color = Color(0.35, 0.3, 0.28, 1)
 
@@ -112,6 +110,26 @@ size = Vector3(10, 1.1, 0.08)
 
 [sub_resource type="BoxShape3D" id="shape_fence"]
 size = Vector3(10, 1.1, 0.08)
+
+[sub_resource type="ShaderMaterial" id="mat_car"]
+shader = ExtResource("3_psx")
+shader_parameter/albedo_color = Color(0.28, 0.3, 0.34, 1)
+
+[sub_resource type="BoxMesh" id="mesh_carbody"]
+size = Vector3(1.8, 0.55, 4.2)
+
+[sub_resource type="BoxShape3D" id="shape_carbody"]
+size = Vector3(1.8, 0.55, 4.2)
+
+[sub_resource type="BoxMesh" id="mesh_carroof"]
+size = Vector3(1.6, 0.5, 2.2)
+
+[sub_resource type="BoxShape3D" id="shape_carroof"]
+size = Vector3(1.6, 0.5, 2.2)
+
+[sub_resource type="ShaderMaterial" id="mat_carglass"]
+shader = ExtResource("3_psx")
+shader_parameter/albedo_color = Color(0.15, 0.2, 0.28, 1)
 
 [sub_resource type="ShaderMaterial" id="mat_lamp"]
 shader = ExtResource("3_psx")
@@ -258,6 +276,31 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.9, 4.5, 6)
 mesh = SubResource("mesh_window")
 material_override = SubResource("mat_window")
 
+[node name="WinEB2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.9, 4.5, 10)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinWA4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.9, 8, -10)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinWB3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.9, 8, 8)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinEA3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.9, 8, -5)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
+[node name="WinEB3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.9, 8, 9)
+mesh = SubResource("mesh_window")
+material_override = SubResource("mat_window")
+
 [node name="Shop" type="StaticBody3D" parent="."]
 
 [node name="Shape" type="CollisionShape3D" parent="Shop"]
@@ -338,6 +381,38 @@ shape = SubResource("shape_fence")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0.55, 2.2)
 mesh = SubResource("mesh_fence")
 material_override = SubResource("mat_fence")
+
+[node name="Car1" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Car1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 0.28, -12)
+shape = SubResource("shape_carbody")
+
+[node name="Body" type="MeshInstance3D" parent="Car1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 0.28, -12)
+mesh = SubResource("mesh_carbody")
+material_override = SubResource("mat_car")
+
+[node name="Roof" type="MeshInstance3D" parent="Car1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 0.8, -12.4)
+mesh = SubResource("mesh_carroof")
+material_override = SubResource("mat_carglass")
+
+[node name="Car2" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Car2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0.28, 4)
+shape = SubResource("shape_carbody")
+
+[node name="Body" type="MeshInstance3D" parent="Car2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0.28, 4)
+mesh = SubResource("mesh_carbody")
+material_override = SubResource("mat_car")
+
+[node name="Roof" type="MeshInstance3D" parent="Car2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0.8, 3.6)
+mesh = SubResource("mesh_carroof")
+material_override = SubResource("mat_carglass")
 
 [node name="Lamp1" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 2.3, -8)

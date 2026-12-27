@@ -20,6 +20,20 @@ var _notify: Label
 var _current_thread := "friend"
 var _current_photo := ""
 var _viewfinder: CanvasLayer
+var _photo_zoom := 1.0
+
+## Колесо мыши — зум фото в полном просмотре.
+func _on_photo_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			_photo_zoom = clampf(_photo_zoom + 0.25, 1.0, 4.0)
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_photo_zoom = clampf(_photo_zoom - 0.25, 1.0, 4.0)
+		else:
+			return
+		_photo_view.scale = Vector2(_photo_zoom, _photo_zoom)
+		_photo_view.pivot_offset = _photo_view.size / 2.0
+		get_viewport().set_input_as_handled()
 
 func _ready() -> void:
 	layer = 20
@@ -102,6 +116,8 @@ func _build() -> void:
 	_photo_view.size = Vector2(180, 135)
 	_photo_view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_photo_view.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_photo_view.mouse_filter = Control.MOUSE_FILTER_STOP
+	_photo_view.gui_input.connect(_on_photo_input)
 	_photo_detail.add_child(_photo_view)
 
 	_photo_note = Label.new()
@@ -204,6 +220,8 @@ func _show_photo(id: String) -> void:
 	var data: Dictionary = PhotoRegistry.get_photo(id)
 	_photo_detail.visible = true
 	_gallery_list.visible = false
+	_photo_zoom = 1.0
+	_photo_view.scale = Vector2.ONE
 	_photo_view.texture = await PhotoRegistry.get_photo_texture(id)
 	_photo_note.text = data.get("note", "")
 	_btn_navesti.visible = data.get("functional", false) and not PhotoRegistry.is_identified(id)

@@ -23,14 +23,42 @@ func silence() -> void:
 
 func _ready() -> void:
 	_build_players()
+	_build_buzz()
 	if OS.has_feature("web"):
 		set_process(false)
 	else:
 		_start()
 
+## Явный старт (титульный экран разблокирует аудио в вебе).
+func start_audio() -> void:
+	_start()
+
 func _input(event: InputEvent) -> void:
 	if not _started and (event is InputEventKey or event is InputEventMouseButton) and not TestHarness.test_mode:
 		_start()
+
+var _buzz_player: AudioStreamPlayer
+
+func _build_buzz() -> void:
+	_buzz_player = AudioStreamPlayer.new()
+	_buzz_player.stream = _synth_buzz()
+	_buzz_player.volume_db = -6.0
+	add_child(_buzz_player)
+	Phone.push_received.connect(func(_id): _buzz_player.play())
+
+## Вибрация телефона: короткий двойной пульс, без стингера.
+func _synth_buzz() -> AudioStreamWAV:
+	var n := int(RATE * 0.7)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	for i in n:
+		var t := float(i) / RATE
+		var pulse := 0.0
+		if t < 0.22 or (t > 0.32 and t < 0.54):
+			pulse = 1.0
+		var v := sin(TAU * 85.0 * t) * pulse * 0.5 + sin(TAU * 170.0 * t) * pulse * 0.2
+		out[i] = v
+	return _to_stream(out)
 
 func _start() -> void:
 	if _started:

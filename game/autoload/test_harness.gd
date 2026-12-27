@@ -56,8 +56,9 @@ const SCENE_MAP := {
 
 func _run_smoke_test() -> void:
 	log_event("test_begin", {"script": test_script})
-	# Сцена передаётся аргументом запуска; SCENE_MAP — резервный механизм.
-	if SCENE_MAP.has(test_script) and get_tree().current_scene == null:
+	# Сцена обычно передаётся аргументом запуска. Резерв: если запустили не с той сценой — переключаем.
+	if SCENE_MAP.has(test_script) and get_tree().current_scene != null \
+			and get_tree().current_scene.scene_file_path != SCENE_MAP[test_script]:
 		get_tree().change_scene_to_file.call_deferred(SCENE_MAP[test_script])
 	var vp_size := get_viewport().get_visible_rect().size
 	log_event("viewport", {"size": [vp_size.x, vp_size.y]})

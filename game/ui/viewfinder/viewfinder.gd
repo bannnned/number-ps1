@@ -85,6 +85,8 @@ func _process(delta: float) -> void:
 	if not visible or _matched:
 		return
 	_open_time += delta
+	# Призрак фото мягко «дышит» — заметнее на тёмных кадрах.
+	_ghost.modulate.a = 0.5 + 0.12 * sin(_open_time * 2.0)
 	var cam := get_viewport().get_camera_3d()
 	if cam == null:
 		return
