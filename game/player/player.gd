@@ -174,23 +174,36 @@ func _update_interactable() -> void:
 			_near_interactable = null
 			Dialog.set_prompt("")
 		return
-	var best: Node = null
-	var best_d := 2.4
 	var fwd := -basis.z
 	fwd.y = 0.0
+	# Двухпроходный выбор: персонажи важнее мелких предметов (плейтест-жалоба).
+	var best_npc: Node = null
+	var best_prop: Node = null
+	var npc_d := 2.4
+	var prop_d := 1.4  # предметы ближе — иначе перебивают персонажей
 	for n in get_tree().get_nodes_in_group("interactable"):
 		var to: Vector3 = n.global_position - global_position
 		to.y = 0.0
 		var d := to.length()
-		if d > best_d:
+		var is_prop: bool = n.has_method("pick_up")
+		var max_d := prop_d if is_prop else 2.4
+		if d > max_d:
 			continue
 		if d > 0.5 and fwd.dot(to.normalized()) < 0.35:
 			continue
-		best = n
-		best_d = d
+		if is_prop:
+			if best_prop == null:
+				best_prop = n
+		else:
+			if best_npc == null or d < npc_d:
+				best_npc = n
+				npc_d = d
+	var best: Node = best_npc if best_npc != null else best_prop
+	var best_text := ""
+	if best != null:
+		best_text = "E — " + str(best.prompt_text)
+		if held_prop != null and is_instance_valid(held_prop):
+			best_text = "E — бросить"
 	if best != _near_interactable:
 		_near_interactable = best
-		if best != null:
-			Dialog.set_prompt("E — " + str(best.prompt_text))
-		else:
-			Dialog.set_prompt("")
+		Dialog.set_prompt(best_text)

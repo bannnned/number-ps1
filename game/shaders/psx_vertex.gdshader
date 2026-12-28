@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode skip_vertex_transform, specular_disabled;
+render_mode skip_vertex_transform, specular_disabled, cull_disabled;
 // PS1-вертексный шейдер: снэппинг вершин к целочисленной сетке + nearest-текстуры.
 
 uniform sampler2D tex : source_color, filter_nearest_mipmap;

@@ -67,6 +67,8 @@ var _head: Node3D = null
 var _arm_l: Node3D = null
 var _arm_r: Node3D = null
 var _base_y := 0.0
+## Волосы должны вращаться вместе с головой (v3 GLB отдаёт их корневыми нодами).
+var _hair_nodes: Array[Node3D] = []
 
 var _walk_target := Vector3.INF
 var _walk_speed := 1.6
@@ -81,14 +83,22 @@ func _ready() -> void:
 		_base_y = _mesh.position.y
 		var s := randf_range(0.93, 1.08)
 		_mesh.scale = Vector3(s, s, s)
-	_apply_psx(self, PALETTES.get(variant, PALETTES["guy"]))
+	_apply_psx(self, PALETTES.get(variant, PALETTES["guy"]), randf_range(0.85, 1.15))
 	_find_parts(self)
+	# Волосы v3 — корневые ноды: репарентим под пивот головы (вращаются вместе).
+	for hair in _hair_nodes:
+		if _head == null or not is_instance_valid(hair) or hair.get_parent() == _head:
+			continue
+		var xf: Transform3D = hair.global_transform
+		hair.get_parent().remove_child(hair)
+		_head.add_child(hair)
+		hair.global_transform = xf
 	for node in [_head, _arm_l, _arm_r, _leg_l, _leg_r]:
 		if node != null:
 			_rest[node] = node.rotation
 
 ## Заменяет импортированные PBR-материалы GLB на PSX-материалы по имени детали.
-func _apply_psx(node: Node, pal: Dictionary) -> void:
+func _apply_psx(node: Node, pal: Dictionary, tint_j: float) -> void:
 	for child in node.get_children():
 		if child is MeshInstance3D:
 			var key := String(child.name).to_lower()
@@ -100,21 +110,23 @@ func _apply_psx(node: Node, pal: Dictionary) -> void:
 					matched = true
 					break
 			if matched and (key.begins_with("torso") or key.begins_with("arm")):
-				var j := randf_range(0.8, 1.2)
-				col = Color(col.r * j, col.g * j, col.b * j)
+				# Один множитель на персонажа: торс и рукава не расходятся в оттенке.
+				col = Color(col.r * tint_j, col.g * tint_j, col.b * tint_j)
 			var mat := ShaderMaterial.new()
 			mat.shader = PSX_SHADER
 			mat.set_shader_parameter("albedo_color", col)
 			mat.set_shader_parameter("snap_resolution", Vector2(160, 120))
 			child.material_override = mat
 		else:
-			_apply_psx(child, pal)
+			_apply_psx(child, pal, tint_j)
 
 func _find_parts(node: Node) -> void:
 	for child in node.get_children():
 		var n := String(child.name).to_lower()
 		if n.begins_with("head"):
 			_head = child
+		elif n.begins_with("hair"):
+			_hair_nodes.append(child)
 		elif n.begins_with("arml"):
 			_arm_l = child
 		elif n.begins_with("armr"):
@@ -187,7 +199,7 @@ func _process(delta: float) -> void:
 	var t := Time.get_ticks_msec() / 1000.0
 	_mode_t += delta
 	var p := {"my": 0.0, "mrx": 0.0, "mry": 0.0, "mrz": 0.0, "hx": 0.0, "hy": 0.0,
-		"al": -0.06, "ar": -0.06, "ll": 0.0, "lr": 0.0}
+		"al": 0.06, "ar": 0.06, "ll": 0.0, "lr": 0.0}
 	if _walk_target.x != INF:
 		_pose_walk(p)
 	else:
@@ -236,38 +248,39 @@ func _pose_dance(t: float, p: Dictionary) -> void:
 	p["mrz"] = sin(3.2 * tl + _phase) * 0.07 * e
 	p["mry"] = sin(3.2 * tl + _phase + 1.3) * 0.09 * e
 	p["mrx"] = sin(3.2 * tl) * 0.04 * e
-	p["al"] = (sin(6.4 * tl + _phase) * 0.38 - 0.15) * e
-	p["ar"] = (sin(6.4 * tl + _phase + PI) * 0.38 - 0.15) * e
+	# Знак X положительный = жест ПЕРЕД собой (руки висят вниз, пивот в плече).
+	p["al"] = (sin(6.4 * tl + _phase) * 0.38 + 0.15) * e
+	p["ar"] = (sin(6.4 * tl + _phase + PI) * 0.38 + 0.15) * e
 	p["hx"] = sin(12.8 * tl + _phase) * 0.1 * e
 	p["hy"] = sin(0.8 * t + _phase) * 0.25
 
 func _pose_idle(t: float, delta: float, p: Dictionary) -> void:
 	var tl := _mode_t
 	p["mrz"] = sin(0.7 * tl + _phase) * 0.025
-	# Дискретные взгляды с удержанием, вместо сканирования камерой.
+	# Дискретные взгляды с удержанием; амплитуда скромная, стартовая задержка.
 	_glance_t -= delta
 	if _glance_t <= 0.0:
-		var options := [0.0, 0.45, -0.45, 0.7, -0.7, 0.25]
+		var options := [0.0, 0.25, -0.25]
 		_glance_yaw = options[randi() % options.size()]
 		_glance_t = randf_range(2.2, 3.8)
 	p["hy"] = _glance_yaw
-	p["al"] = -0.06 + sin(t * 0.6 + _phase) * 0.03
-	p["ar"] = -0.06 + sin(t * 0.6 + _phase + 1.0) * 0.03
+	p["al"] = 0.06 + sin(t * 0.6 + _phase) * 0.03
+	p["ar"] = 0.06 + sin(t * 0.6 + _phase + 1.0) * 0.03
 
 func _pose_talk(t: float, delta: float, p: Dictionary) -> void:
 	listen_auto_tick(delta)
 	var tl := _mode_t
 	if not listen:
-		# Говорит: всплеск-огибающая — говорит ~4с, пауза ~4с.
+		# Говорит: всплеск-огибающая — говорит ~4с, пауза ~4с. Плюс = вперёд.
 		var g: float = clampf(sin(0.8 * tl + _phase) * 3.0, 0.0, 1.0)
-		p["ar"] = -0.15 - 0.4 * g * absf(sin(5.6 * tl))
+		p["ar"] = 0.15 + 0.4 * g * absf(sin(5.6 * tl))
 		p["hx"] = sin(2.0 * tl) * 0.05
 	else:
 		# Слушает: кив-кластеры.
 		var nod: float = pow(maxf(0.0, sin(1.1 * tl + _phase)), 3.0) * 0.18
 		p["hx"] = nod
-		p["al"] = -0.05
-		p["ar"] = -0.05
+		p["al"] = 0.05
+		p["ar"] = 0.05
 
 func listen_auto_tick(delta: float) -> void:
 	if listen_auto:
@@ -287,16 +300,16 @@ func _pose_drink(t: float, p: Dictionary) -> void:
 		w = 1.0
 	elif tl < 2.2:
 		w = 1.0 - (tl - 1.6) / 0.6
-	p["ar"] = -0.06 - 1.2 * w
-	p["hx"] = -0.26 * w
+	p["ar"] = 0.06 + 1.2 * w
+	p["hx"] = 0.26 * w
 	if w <= 0.0:
 		_pose_glance(p)
 
 func _pose_lean(t: float, p: Dictionary) -> void:
 	p["mrx"] = 0.05
 	p["mrz"] = lean_side * 0.09
-	p["al"] = -0.12
-	p["ar"] = -0.12
+	p["al"] = 0.12
+	p["ar"] = 0.12
 	p["my"] = sin(0.9 * _mode_t + _phase) * 0.008
 	p["hy"] = lean_side * 0.3
 	_pose_glance(p)
@@ -352,10 +365,10 @@ func _pose_laugh(t: float, delta: float, p: Dictionary) -> void:
 	if _laugh_t <= 0.0:
 		return
 	_laugh_t -= delta
-	# Двойной подскок, голова назад, рука вверх.
+	# Двойной подскок, голова НАЗАД (подбородок вверх), рука вперёд-вверх.
 	p["my"] = absf(sin(t * 12.6)) * 0.05
-	p["hx"] = -0.3 + sin(t * 25.0) * 0.05
-	p["al"] = -0.65
+	p["hx"] = 0.3 + sin(t * 25.0) * 0.05
+	p["al"] = 0.65
 	if _laugh_t <= 0.0 and _laugh_focus != null:
 		focus_on(_laugh_focus, 0.85, 1.5)
 		_laugh_focus = null

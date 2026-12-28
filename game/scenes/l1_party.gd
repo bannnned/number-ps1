@@ -34,6 +34,7 @@ func _ready() -> void:
 	$Girl.energy = 0.7
 	$Npc5.mode = "idle"
 	$Friend.focus_on($Girl, 1.0, 1.5)
+	$Girl.focus_on($Player, 1.0, 1.5)
 	Dialog.set_objective("Поговори с девушкой")
 	TestHarness.log_event("scene_entered", {"scene": "l1_party"})
 	_toilet_light = $ToiletLight
